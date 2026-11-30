@@ -1,6 +1,6 @@
 name: Release
 
-# Releases are built where the code is: scripts/release.sh does everything below on a machine
+# Releases are built where the code is: scripts/release.mjs does everything below on a machine
 # that already has the toolchains, and puts the same artifacts on the same release. This is
 # kept for a release made from somewhere else, and runs only when asked.
 #
