@@ -906,6 +906,22 @@ function said(answer: Answer): Answer {
   };
 }
 
+/** The cards opened last, newest last. */
+const TRAIL_KEPT = 40;
+
+/**
+ * Keep what a card was asked and what it was told in the extension's own storage, which is a
+ * file in the browser's profile: how a word came to be read in a language is then read off the
+ * reader's own browser, on the page it happened on, rather than guessed at from a copy.
+ */
+function trace(entry: Record<string, unknown>): void {
+  void (async () => {
+    const { trail = [] } = (await browser.storage.local.get('trail')) as { trail?: unknown[] };
+    const kept = [...trail, { at: new Date().toISOString(), host: location.hostname, ...entry }];
+    await browser.storage.local.set({ trail: kept.slice(-TRAIL_KEPT) });
+  })().catch(() => undefined);
+}
+
 /** What an answer says when the language asked has no entry for the word. */
 const MISSED = new Set(['Guess', 'IpaOnly', 'None', 'UnknownLang']);
 /** What it says when it has one. ViaEn is a word the pack holds whose gloss into the reader's
@@ -916,14 +932,20 @@ const FOUND = new Set(['Entry', 'Form', 'Homograph', 'Mono', 'Phrase', 'ViaEn'])
  *  the ones they learn first, then the ones they read, then their own. */
 async function languageWithEntry(spelling: string, source: string, line: string, at: number): Promise<string> {
   const theirs = [...learned(settings), ...(settings.known ?? []), settings.target];
-  for (const lang of theirs.filter((l, i) => l && l !== source && theirs.indexOf(l) === i)) {
-    const found = await sendMessage('lookUp', {
-      word: spelling, source: lang, target: settings.target, accent: accentFor(settings, lang),
-      before: '', drawn: '', line, at, describe: false, quick: true, held: true,
-    });
-    if (FOUND.has(found.state)) return lang;
+  const told: Record<string, string> = {};
+  try {
+    for (const lang of theirs.filter((l, i) => l && l !== source && theirs.indexOf(l) === i)) {
+      const found = await sendMessage('lookUp', {
+        word: spelling, source: lang, target: settings.target, accent: accentFor(settings, lang),
+        before: '', drawn: '', line, at, describe: false, quick: true, held: true,
+      });
+      told[lang] = found.state;
+      if (FOUND.has(found.state)) return lang;
+    }
+    return '';
+  } finally {
+    trace({ word: spelling, asked: told });
   }
-  return '';
 }
 
 /** The stretch of a line a word is in, between the marks that end or open a clause: the
@@ -1057,17 +1079,24 @@ async function open(anchor: Anchor, word: Asked, tapped = false, held = false): 
   // the reader's language yet are asked for after, rather than holding the card a second or
   // more on every line the reader comes to.
   const looked = await sendMessage('lookUp', { ...asking, quick: translating });
+  trace({
+    word: word.spelling, written: word.written, run: word.lang, page: pageLanguage(),
+    declared: declaredLanguage(), source, target, state: looked.state, settled: word.settled ?? false,
+    line: place.line.slice(0, 160),
+  });
   // A word the page's language has no entry for is often one of the reader's other languages
   // quoted in it ("¿Cómo salió todo?" on an English page): read in the page's language it
   // comes out as a made-up reading. The first of their languages that has it is the word's.
   if (!word.settled && MISSED.has(looked.state)) {
     const elsewhere = await languageWithEntry(word.spelling, source, asking.line, asking.at);
+    trace({ word: word.spelling, elsewhere, alive: anchored === anchor });
     if (elsewhere && anchored === anchor) {
       return open(anchor, { ...word, lang: elsewhere, settled: true }, tapped, held);
     }
     // None of them has it: the language its sentence most likely is, where that is on none of
     // the reader's lists, which they are met in and offered.
     const unlisted = elsewhere ? '' : await unlistedLanguage(asking.line, word.spelling, source);
+    if (!elsewhere) trace({ word: word.spelling, unlisted, alive: anchored === anchor });
     if (unlisted && anchored === anchor) {
       await met(unlisted);
       return open(anchor, { ...word, lang: unlisted, settled: true, unlisted: true }, tapped, held);
@@ -1947,9 +1976,40 @@ async function speakFor(mine: string): Promise<void> {
   speakIn(lang, words);
 }
 
+/** Whether this content script has left the page to a newer one. */
+let given = false;
+
+/** What a content script tells the one already in the page when it takes over from it. */
+const TAKING_OVER = 'phonetix-taking-over';
+
+/**
+ * Leave the page to a content script put in after the extension was reloaded: this one is cut
+ * off from the extension, and what it drew and what it listens for would stand beside the new
+ * one's. Off, it takes its drawing away and its listeners answer nothing.
+ */
+function giveWay(): void {
+  given = true;
+  settings = { ...settings, on: false };
+  watcher?.disconnect();
+  unpaint();
+  hide();
+  emberAway();
+  markHidden();
+  for (const element of document.querySelectorAll(OURS_ANY)) element.remove();
+}
+
 /** Start reading this document. */
 export async function session(): Promise<void> {
+  // The page's own events reach every content script in it, whichever build it came from.
+  document.dispatchEvent(new CustomEvent(TAKING_OVER));
+  document.addEventListener(TAKING_OVER, giveWay, { once: true });
   settings = await current();
+  // Two put in at once, one by the page loading and one by the worker after a reload: the
+  // second took over while the first was reading its settings.
+  if (given) {
+    giveWay();
+    return;
+  }
   void speakFor(settings.target);
   paintedIn(settings.theme, settings.dark);
   cardPaintedIn(settings.theme, settings.dark);
