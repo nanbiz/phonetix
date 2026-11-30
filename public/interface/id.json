@@ -267,7 +267,12 @@
     "kept-it": "Tersimpan",
     "kept-list": "Tersimpan untuk dipelajari",
     "forget-it": "Lupakan",
-    "pos-expression": "ungkapan"
+    "pos-expression": "ungkapan",
+    "check-updates": "Periksa pembaruan",
+    "updating-to": "Memperbarui ke %s",
+    "up-to-date": "Sudah terbaru (%s)",
+    "checked-recently": "Baru saja diperiksa (%s)",
+    "update-no-answer": "Tidak ada jawaban dari pemeriksaan pembaruan"
   },
   "rows": {
     "on": {

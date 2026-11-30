@@ -267,7 +267,12 @@
     "kept-it": "محفوظة",
     "kept-list": "محفوظ للتعلّم",
     "forget-it": "نسيان",
-    "pos-expression": "تعبير"
+    "pos-expression": "تعبير",
+    "check-updates": "التحقق من وجود تحديثات",
+    "updating-to": "جارٍ التحديث إلى %s",
+    "up-to-date": "محدَّث (%s)",
+    "checked-recently": "تم التحقق قبل لحظات (%s)",
+    "update-no-answer": "لا رد من التحقق من التحديثات"
   },
   "rows": {
     "on": {

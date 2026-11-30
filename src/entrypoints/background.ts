@@ -5,12 +5,16 @@
 import { host } from '@/host';
 import { current, set } from '@/settings';
 import { primeRecorder } from '@/host/speech';
+import { followBuilds, followReleases, reachOpenPages } from '@/host/rebuilt';
 
 export default defineBackground({
   // Safari on the iPhone runs only a background page that may be unloaded between events.
   persistent: { safari: false },
   main() {
     host();
+    reachOpenPages();
+    followBuilds();
+    followReleases();
     // The keyboard's commands. The panel itself is the page's, because that is where it is
     // drawn; this only carries the keystroke to it.
     browser.commands?.onCommand.addListener((command) => {

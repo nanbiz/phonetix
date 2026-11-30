@@ -267,7 +267,12 @@
     "kept-it": "Gemt",
     "kept-list": "Gemt til at lære",
     "forget-it": "Glem",
-    "pos-expression": "udtryk"
+    "pos-expression": "udtryk",
+    "check-updates": "Søg efter opdateringer",
+    "updating-to": "Opdaterer til %s",
+    "up-to-date": "Opdateret (%s)",
+    "checked-recently": "Tjekket for et øjeblik siden (%s)",
+    "update-no-answer": "Intet svar fra opdateringstjekket"
   },
   "rows": {
     "on": {

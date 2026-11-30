@@ -267,7 +267,12 @@
     "kept-it": "Uloženo",
     "kept-list": "Uloženo k učení",
     "forget-it": "Zapomenout",
-    "pos-expression": "výraz"
+    "pos-expression": "výraz",
+    "check-updates": "Zkontrolovat aktualizace",
+    "updating-to": "Aktualizuje se na %s",
+    "up-to-date": "Aktuální (%s)",
+    "checked-recently": "Zkontrolováno před chvílí (%s)",
+    "update-no-answer": "Kontrola aktualizací neodpověděla"
   },
   "rows": {
     "on": {

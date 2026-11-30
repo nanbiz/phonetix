@@ -17,6 +17,13 @@ function devBrowsers(): Record<string, string> | undefined {
 }
 const paths = devBrowsers();
 
+/**
+ * What tells this build from every other, compiled into its code and written into build.txt:
+ * a worker compares the two (src/host/rebuilt.ts). Read from the file alone, a worker that
+ * started again after idling would take a newer build's stamp for its own.
+ */
+const BUILD = String(Date.now());
+
 /** The service worker's name in this build, between naming it and moving the file. */
 let renamed: { from: string; to: string } | undefined;
 
@@ -28,6 +35,7 @@ export default defineConfig({
     // from stalling in review for weeks. The bundle is tiny next to the espeak data, so
     // there is no meaningful size cost.
     build: { minify: false },
+    define: { 'import.meta.env.PHONETIX_BUILD': JSON.stringify(BUILD) },
     // Icon sets compiled to Svelte components, so a mark is a component from the set that
     // drew it rather than a path this repository cuts and has to keep legible itself. The
     // surfaces themselves are drawn in the generated tokens, which the phone is drawn in too.
@@ -87,6 +95,9 @@ export default defineConfig({
       const { from, to } = renamed;
       renamed = undefined;
       fs.renameSync(path.join(wxt.config.outDir, from), path.join(wxt.config.outDir, to));
+      // Written last, once everything else of the build is in place: a browser that loads the
+      // folder unpacked reloads into the build when this changes (src/host/rebuilt.ts).
+      fs.writeFileSync(path.join(wxt.config.outDir, 'build.txt'), `${BUILD}\n`);
       for (const step of output.steps) {
         for (const chunk of step.chunks) {
           if (chunk.fileName === from) chunk.fileName = to;
@@ -109,7 +120,7 @@ export default defineConfig({
     // server alone. Firefox needs nothing.
     permissions: browser === 'firefox' || browser === 'safari'
       ? ['storage', 'tabs']
-      : ['storage', 'tabs', 'offscreen', 'declarativeNetRequest'],
+      : ['storage', 'tabs', 'offscreen', 'declarativeNetRequest', 'alarms', 'scripting', 'contextMenus'],
     host_permissions: ['<all_urls>'],
     // Without reaching for the mouse, on the surface where a reader already has both hands on
     // the keyboard: Phonetix on or off, and the translator, the same panel the phone's mark

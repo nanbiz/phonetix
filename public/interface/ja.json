@@ -267,7 +267,12 @@
     "kept-it": "保存済み",
     "kept-list": "学習用に保存した単語",
     "forget-it": "削除",
-    "pos-expression": "表現"
+    "pos-expression": "表現",
+    "check-updates": "アップデートを確認",
+    "updating-to": "%s に更新中",
+    "up-to-date": "最新です (%s)",
+    "checked-recently": "先ほど確認しました (%s)",
+    "update-no-answer": "アップデートの確認から応答がありません"
   },
   "rows": {
     "on": {

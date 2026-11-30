@@ -267,7 +267,12 @@
     "kept-it": "נשמר",
     "kept-list": "שמור ללימוד",
     "forget-it": "שכח",
-    "pos-expression": "ביטוי"
+    "pos-expression": "ביטוי",
+    "check-updates": "חיפוש עדכונים",
+    "updating-to": "מתעדכן לגרסה %s",
+    "up-to-date": "מעודכן (%s)",
+    "checked-recently": "נבדק לפני רגע (%s)",
+    "update-no-answer": "אין תשובה מבדיקת העדכונים"
   },
   "rows": {
     "on": {

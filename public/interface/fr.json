@@ -267,7 +267,12 @@
     "kept-it": "Gardé",
     "kept-list": "Gardés pour apprendre",
     "forget-it": "Oublier",
-    "pos-expression": "expression"
+    "pos-expression": "expression",
+    "check-updates": "Rechercher des mises à jour",
+    "updating-to": "Mise à jour vers %s",
+    "up-to-date": "À jour (%s)",
+    "checked-recently": "Vérifié il y a un instant (%s)",
+    "update-no-answer": "Pas de réponse de la recherche de mises à jour"
   },
   "rows": {
     "on": {

@@ -267,7 +267,12 @@
     "kept-it": "Сохранено",
     "kept-list": "Сохранено для изучения",
     "forget-it": "Забыть",
-    "pos-expression": "выражение"
+    "pos-expression": "выражение",
+    "check-updates": "Проверить обновления",
+    "updating-to": "Обновление до %s",
+    "up-to-date": "Актуальная версия (%s)",
+    "checked-recently": "Проверено только что (%s)",
+    "update-no-answer": "Проверка обновлений не ответила"
   },
   "rows": {
     "on": {

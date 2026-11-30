@@ -267,7 +267,12 @@
     "kept-it": "Gemerkt",
     "kept-list": "Zum Lernen gemerkt",
     "forget-it": "Vergessen",
-    "pos-expression": "Ausdruck"
+    "pos-expression": "Ausdruck",
+    "check-updates": "Nach Updates suchen",
+    "updating-to": "Wird auf %s aktualisiert",
+    "up-to-date": "Aktuell (%s)",
+    "checked-recently": "Gerade erst geprüft (%s)",
+    "update-no-answer": "Keine Antwort von der Update-Prüfung"
   },
   "rows": {
     "on": {

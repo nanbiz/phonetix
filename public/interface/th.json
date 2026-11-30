@@ -267,7 +267,12 @@
     "kept-it": "บันทึกแล้ว",
     "kept-list": "บันทึกไว้เรียน",
     "forget-it": "ลบ",
-    "pos-expression": "สำนวน"
+    "pos-expression": "สำนวน",
+    "check-updates": "ตรวจหาอัปเดต",
+    "updating-to": "กำลังอัปเดตเป็น %s",
+    "up-to-date": "เป็นเวอร์ชันล่าสุด (%s)",
+    "checked-recently": "เพิ่งตรวจสอบไป (%s)",
+    "update-no-answer": "ไม่มีการตอบกลับจากการตรวจหาอัปเดต"
   },
   "rows": {
     "on": {

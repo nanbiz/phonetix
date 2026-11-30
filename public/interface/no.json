@@ -267,7 +267,12 @@
     "kept-it": "Lagret",
     "kept-list": "Lagret for å lære",
     "forget-it": "Glem",
-    "pos-expression": "uttrykk"
+    "pos-expression": "uttrykk",
+    "check-updates": "Se etter oppdateringer",
+    "updating-to": "Oppdaterer til %s",
+    "up-to-date": "Oppdatert (%s)",
+    "checked-recently": "Sjekket for et øyeblikk siden (%s)",
+    "update-no-answer": "Ingen svar fra oppdateringssjekken"
   },
   "rows": {
     "on": {

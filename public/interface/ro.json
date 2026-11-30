@@ -267,7 +267,12 @@
     "kept-it": "Salvat",
     "kept-list": "Salvate ca să înveți",
     "forget-it": "Uită",
-    "pos-expression": "expresie"
+    "pos-expression": "expresie",
+    "check-updates": "Caută actualizări",
+    "updating-to": "Se actualizează la %s",
+    "up-to-date": "Actualizat (%s)",
+    "checked-recently": "Verificat acum un moment (%s)",
+    "update-no-answer": "Niciun răspuns de la verificarea actualizărilor"
   },
   "rows": {
     "on": {

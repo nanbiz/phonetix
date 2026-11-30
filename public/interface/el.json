@@ -267,7 +267,12 @@
     "kept-it": "Αποθηκευμένο",
     "kept-list": "Αποθηκευμένα για μάθηση",
     "forget-it": "Αφαίρεση",
-    "pos-expression": "έκφραση"
+    "pos-expression": "έκφραση",
+    "check-updates": "Έλεγχος για ενημερώσεις",
+    "updating-to": "Ενημέρωση σε %s",
+    "up-to-date": "Ενημερωμένο (%s)",
+    "checked-recently": "Ελέγχθηκε πριν από λίγο (%s)",
+    "update-no-answer": "Καμία απάντηση από τον έλεγχο ενημερώσεων"
   },
   "rows": {
     "on": {

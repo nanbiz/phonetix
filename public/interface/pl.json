@@ -267,7 +267,12 @@
     "kept-it": "Zapisane",
     "kept-list": "Zapisane do nauki",
     "forget-it": "Zapomnij",
-    "pos-expression": "wyrażenie"
+    "pos-expression": "wyrażenie",
+    "check-updates": "Sprawdź aktualizacje",
+    "updating-to": "Aktualizacja do %s",
+    "up-to-date": "Aktualna (%s)",
+    "checked-recently": "Sprawdzono przed chwilą (%s)",
+    "update-no-answer": "Brak odpowiedzi ze sprawdzania aktualizacji"
   },
   "rows": {
     "on": {

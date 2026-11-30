@@ -267,7 +267,12 @@
     "kept-it": "Talletettu",
     "kept-list": "Talletettu opittavaksi",
     "forget-it": "Unohda",
-    "pos-expression": "ilmaus"
+    "pos-expression": "ilmaus",
+    "check-updates": "Tarkista päivitykset",
+    "updating-to": "Päivitetään versioon %s",
+    "up-to-date": "Ajan tasalla (%s)",
+    "checked-recently": "Tarkistettu hetki sitten (%s)",
+    "update-no-answer": "Päivitystarkistus ei vastannut"
   },
   "rows": {
     "on": {

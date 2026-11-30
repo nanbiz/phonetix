@@ -267,7 +267,12 @@
     "kept-it": "Збережено",
     "kept-list": "Збережено для вивчення",
     "forget-it": "Забути",
-    "pos-expression": "вислів"
+    "pos-expression": "вислів",
+    "check-updates": "Перевірити оновлення",
+    "updating-to": "Оновлення до %s",
+    "up-to-date": "Актуальна версія (%s)",
+    "checked-recently": "Перевірено щойно (%s)",
+    "update-no-answer": "Перевірка оновлень не відповіла"
   },
   "rows": {
     "on": {

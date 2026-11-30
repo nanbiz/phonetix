@@ -267,7 +267,12 @@
     "kept-it": "Elmentve",
     "kept-list": "Mentve tanulásra",
     "forget-it": "Elfelejtés",
-    "pos-expression": "kifejezés"
+    "pos-expression": "kifejezés",
+    "check-updates": "Frissítések keresése",
+    "updating-to": "Frissítés erre: %s",
+    "up-to-date": "Naprakész (%s)",
+    "checked-recently": "Az imént ellenőrizve (%s)",
+    "update-no-answer": "A frissítéskeresés nem válaszolt"
   },
   "rows": {
     "on": {

@@ -267,7 +267,12 @@
     "kept-it": "Sparat",
     "kept-list": "Sparat för att lära dig",
     "forget-it": "Glöm",
-    "pos-expression": "uttryck"
+    "pos-expression": "uttryck",
+    "check-updates": "Sök efter uppdateringar",
+    "updating-to": "Uppdaterar till %s",
+    "up-to-date": "Uppdaterad (%s)",
+    "checked-recently": "Kontrollerades nyss (%s)",
+    "update-no-answer": "Inget svar från uppdateringskontrollen"
   },
   "rows": {
     "on": {

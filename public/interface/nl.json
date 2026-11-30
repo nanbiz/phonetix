@@ -267,7 +267,12 @@
     "kept-it": "Bewaard",
     "kept-list": "Bewaard om te leren",
     "forget-it": "Vergeten",
-    "pos-expression": "uitdrukking"
+    "pos-expression": "uitdrukking",
+    "check-updates": "Controleren op updates",
+    "updating-to": "Bijwerken naar %s",
+    "up-to-date": "Up-to-date (%s)",
+    "checked-recently": "Zojuist gecontroleerd (%s)",
+    "update-no-answer": "Geen antwoord van de updatecontrole"
   },
   "rows": {
     "on": {

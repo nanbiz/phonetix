@@ -267,7 +267,12 @@
     "kept-it": "已收藏",
     "kept-list": "收藏的待学词",
     "forget-it": "移除",
-    "pos-expression": "表达"
+    "pos-expression": "表达",
+    "check-updates": "检查更新",
+    "updating-to": "正在更新到 %s",
+    "up-to-date": "已是最新 (%s)",
+    "checked-recently": "刚刚检查过 (%s)",
+    "update-no-answer": "检查更新没有回应"
   },
   "rows": {
     "on": {

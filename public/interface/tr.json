@@ -267,7 +267,12 @@
     "kept-it": "Saklandı",
     "kept-list": "Öğrenmek için saklananlar",
     "forget-it": "Unut",
-    "pos-expression": "ifade"
+    "pos-expression": "ifade",
+    "check-updates": "Güncellemeleri denetle",
+    "updating-to": "%s sürümüne güncelleniyor",
+    "up-to-date": "Güncel (%s)",
+    "checked-recently": "Az önce denetlendi (%s)",
+    "update-no-answer": "Güncelleme denetiminden yanıt yok"
   },
   "rows": {
     "on": {

@@ -592,6 +592,11 @@
     "kept-it": "Kept",
     "kept-list": "Kept to learn",
     "forget-it": "Forget",
-    "pos-expression": "expression"
+    "pos-expression": "expression",
+    "check-updates": "Check for updates",
+    "updating-to": "Updating to %s",
+    "up-to-date": "Up to date (%s)",
+    "checked-recently": "Checked a moment ago (%s)",
+    "update-no-answer": "No answer from the update check"
   }
 }

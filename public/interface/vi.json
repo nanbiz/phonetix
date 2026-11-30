@@ -267,7 +267,12 @@
     "kept-it": "Đã lưu",
     "kept-list": "Đã lưu để học",
     "forget-it": "Xóa",
-    "pos-expression": "cụm từ"
+    "pos-expression": "cụm từ",
+    "check-updates": "Kiểm tra bản cập nhật",
+    "updating-to": "Đang cập nhật lên %s",
+    "up-to-date": "Đã cập nhật (%s)",
+    "checked-recently": "Vừa kiểm tra (%s)",
+    "update-no-answer": "Không có phản hồi từ việc kiểm tra cập nhật"
   },
   "rows": {
     "on": {

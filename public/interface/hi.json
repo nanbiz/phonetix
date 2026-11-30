@@ -267,7 +267,12 @@
     "kept-it": "रखा गया",
     "kept-list": "सीखने के लिए रखे गए",
     "forget-it": "भूलें",
-    "pos-expression": "वाक्यांश"
+    "pos-expression": "वाक्यांश",
+    "check-updates": "अपडेट की जाँच करें",
+    "updating-to": "%s पर अपडेट हो रहा है",
+    "up-to-date": "अप टू डेट (%s)",
+    "checked-recently": "अभी-अभी जाँचा गया (%s)",
+    "update-no-answer": "अपडेट जाँच से कोई जवाब नहीं"
   },
   "rows": {
     "on": {

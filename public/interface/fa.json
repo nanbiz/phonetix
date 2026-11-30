@@ -267,7 +267,12 @@
     "kept-it": "ذخیره شد",
     "kept-list": "ذخیره‌شده برای یادگیری",
     "forget-it": "حذف",
-    "pos-expression": "عبارت"
+    "pos-expression": "عبارت",
+    "check-updates": "بررسی به‌روزرسانی‌ها",
+    "updating-to": "در حال به‌روزرسانی به %s",
+    "up-to-date": "به‌روز (%s)",
+    "checked-recently": "همین الان بررسی شد (%s)",
+    "update-no-answer": "پاسخی از بررسی به‌روزرسانی نیامد"
   },
   "rows": {
     "on": {
