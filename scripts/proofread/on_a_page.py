@@ -396,6 +396,10 @@ class ChromeHand:
             if t["type"] == "page" and t["targetId"] not in keep:
                 shown.append(t["url"])
                 self.cdp.send("Target.closeTarget", {"targetId": t["targetId"]})
+        # The tab the check works in is in front again, as it is for a reader who closed the
+        # others: left behind them it is hidden, and a hidden page's timers and frames wait.
+        if shown:
+            self.cdp.send("Page.bringToFront", session=self.session)
         return shown
 
 
@@ -913,7 +917,9 @@ def mark_checks(hand, engine, failures, turn_on=None):
     before = hand.tabs()
     hand.finger_down(*home)
     hand.finger_move(path)
-    menu = wait_for(MENU_JS, lambda m: m, tries=16)
+    # The actions open some two seconds into the hold; a machine busy with other work has
+    # taken over four.
+    menu = wait_for(MENU_JS, lambda m: m, tries=48)
     hand.finger_up()
     time.sleep(1)
     opened = hand.close_tabs(before)
