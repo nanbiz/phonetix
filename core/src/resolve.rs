@@ -2260,6 +2260,85 @@ pub fn phrase_around<D: AsRef<[u8]>>(
 /// The most words a phrase the dictionary holds is looked for as.
 const PHRASE_WORDS: usize = 5;
 
+/// Where the words around the one at [at] are an expression the reader means, as the start and
+/// end (exclusive) of it in [words]; nothing where the word is meant alone.
+///
+/// A dictionary holds runs of words as one, "a través de" is "through" and "you're right" is
+/// "tener razón", and as often they are not meant together: "del brazo" is arm in arm, and
+/// "debajo del brazo" is under the arm. So an expression is meant where the line translated,
+/// [Open::said], says one of its meanings, in any form of its words ("Tienes razón" says "tener
+/// razón"), and says something other than the word alone does; and a pronoun and its verb read
+/// as one ("me gusta") are one whatever the line says, since the rule that joins them is the
+/// grammar's. Read in its own language, a word has no meaning a line could say, and the
+/// expression stands. With no line yet, the word alone.
+pub fn meant_around<D: AsRef<[u8]>>(
+    words: &[&str],
+    at: usize,
+    source: &Lang,
+    target: &Lang,
+    open: &Open<D>,
+) -> Option<(usize, usize)> {
+    let (start, end) = phrase_around(open.source?, words, at)?;
+    let phrase = words[start..end].join(" ");
+    let before = |at: usize| at.checked_sub(1).map(|it| words[it]);
+    let looked = card_in_context(&phrase, before(start), source, target, open);
+    if looked.pos.as_deref() == Some("expression") || source == target {
+        return Some((start, end));
+    }
+    let said = open.said.filter(|it| !it.is_empty())?;
+    let alone = card_in_context(words[at], before(at), source, target, open);
+    let first = |says: &[String]| says.first().map(|it| it.to_lowercase()).unwrap_or_default();
+    let same = first(&looked.says) == first(&alone.says);
+    (!same && says_in(&looked.says, said, open.target)).then_some((start, end))
+}
+
+/// Whether a translated line says one of the meanings in [says]: each word of it as a word of
+/// the line or the start of one ("Arm" in "unter dem Arm", "Arme" for "Arm"), or as a word the
+/// line has in another form, which [wanted]'s dictionary says is a form of it. Any of the
+/// meanings: "a través de" is "across" first and "through" in "He looked through the window".
+fn says_in<D: AsRef<[u8]>>(says: &[String], line: &str, wanted: Option<&Pack<D>>) -> bool {
+    let words: Vec<String> = line
+        .to_lowercase()
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|word| !word.is_empty())
+        .map(str::to_string)
+        .collect();
+    // Each word of a meaning by its own stem.
+    let said = |part: &str| {
+        let length = part.chars().count();
+        let stem: String = part.chars().take(length.saturating_sub(2).max(4)).collect();
+        words
+            .iter()
+            .any(|word| word == part || (length >= 5 && word.starts_with(&stem)))
+    };
+    // What each of the line's words is a form of, looked up once and only where it is needed.
+    let mut lemmas: Option<Vec<String>> = None;
+    let meanings = says
+        .iter()
+        .flat_map(|it| it.split([',', ';', '/']))
+        .map(str::trim)
+        .filter(|it| !it.is_empty());
+    for meaning in meanings {
+        let lowered = meaning.to_lowercase();
+        let missing: Vec<&str> = lowered.split_whitespace().filter(|part| !said(part)).collect();
+        if missing.is_empty() {
+            return true;
+        }
+        let Some(wanted) = wanted else { continue };
+        let lemmas = lemmas.get_or_insert_with(|| {
+            words
+                .iter()
+                .filter_map(|word| crate::expression::lemma_of(wanted, word))
+                .map(|lemma| lemma.to_lowercase())
+                .collect()
+        });
+        if missing.iter().all(|part| lemmas.iter().any(|lemma| lemma == part)) {
+            return true;
+        }
+    }
+    false
+}
+
 /// What a card says about a word, knowing the word before it: the word read in context, or
 /// where the word before it is a pronoun that makes one expression with it ("Me" before
 /// "gusta"), that expression. The card's alone: the page draws over the word itself, and an

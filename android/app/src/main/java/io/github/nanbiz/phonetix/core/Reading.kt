@@ -515,6 +515,20 @@ object Reading {
     }
 
     /**
+     * Where the words around the one at [at] of [words] are an expression the reader means -
+     * "you're right" where the line translated, [drawn], says "Tienes razón" - as the indices
+     * of its words; null where the word is meant alone.
+     */
+    fun meantAround(words: List<String>, at: Int, source: String, target: String, drawn: String): IntRange? {
+        if (core == 0L || at !in words.indices || drawn.isBlank()) return null
+        val got = runCatching {
+            Lex.meantAround(core, words.joinToString("\n"), at, source, target, drawn)
+        }.getOrNull() ?: return null
+        val (start, end) = got.split(' ').mapNotNull { it.toIntOrNull() }.takeIf { it.size == 2 } ?: return null
+        return start until end
+    }
+
+    /**
      * The word for something the reader wants to say.
      *
      * The other direction, and Taplex's: what is typed is in the language the reader already

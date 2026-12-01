@@ -1100,6 +1100,11 @@ class DebugSurfaceActivity : androidx.activity.ComponentActivity() {
             // And a second line, so the page is enough Spanish to be read as Spanish.
             addView(line("Me siento en el banco del parque.", Color.WHITE, BACKGROUND))
             addView(line("Hace sol y los niños juegan cerca del agua.", Color.WHITE, BACKGROUND))
+        } else if (mode == "through") {
+            // Words the dictionary holds as one, "a través de", which the line translated says
+            // are meant together: "través" alone is a bend in the road.
+            addView(line("Miró a través de la ventana.", Color.WHITE, BACKGROUND))
+            addView(line("Hace sol y los niños juegan cerca del agua.", Color.WHITE, BACKGROUND))
         } else if (mode == "french" || mode == "frenchShort") {
             // Words the page alone leaves undecided: "est" is "east" or "is", "court" is
             // "short" or "runs". Which of them each is only the line translated can say, and

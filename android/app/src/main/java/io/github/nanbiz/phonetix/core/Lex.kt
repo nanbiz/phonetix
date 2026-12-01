@@ -86,6 +86,18 @@ object Lex {
         drawn: String,
     ): String
 
+    /** Where the words around the one at [at] are an expression the reader means, given the line
+     *  [drawn] translated, as "start end" in [words] (one a line); empty where the word is meant
+     *  alone. The core decides, as it does for the browser. */
+    external fun meantAround(
+        core: Long,
+        words: String,
+        at: Int,
+        source: String,
+        target: String,
+        drawn: String,
+    ): String
+
     /** Several words asked as one, as JSON. No dictionary holds a phrase, so what answers it
      *  is the engine; [said] is what the engine made of [text], and the core is what marks the
      *  answer as a machine's. */

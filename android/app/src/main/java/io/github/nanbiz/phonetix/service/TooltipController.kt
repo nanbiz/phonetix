@@ -746,9 +746,16 @@ class TooltipController(
     private fun answerFor(box: WordBox, said: String?): Answer {
         val settings = SettingsStore.current
         val source = box.language.ifEmpty { Language.OURS }
+        val into = settings.intoFor(source).ifEmpty { source }
+        // The words around it, where the dictionary holds them as one and the line translated
+        // says they are meant together: "You're right" is "tener razón" where the line says
+        // "Tienes razón". The core decides, as it does for the browser.
+        val words = wordsOf(box.sentence)
+        val span = if (said == null) null else Reading.meantAround(words, wordIndex(box, words), source, into, said)
+        val spelling = span?.let { words.subList(it.first, it.last + 1).joinToString(" ") } ?: box.word
+        val before = span?.let { words.getOrNull(it.first - 1) ?: "" } ?: box.before
         val answer = Reading.lookUp(
-            box.word, source, settings.intoFor(source).ifEmpty { source },
-            settings.accentFor(source), box.before, said ?: box.decided,
+            spelling, source, into, settings.accentFor(source), before, said ?: box.decided,
         )
             ?.takeIf { it.found }
             ?: elsewhere(box.word, source, settings)?.also { found ->
@@ -808,6 +815,19 @@ class TooltipController(
             )
         }
         return fresh.view
+    }
+
+    /** A line's words, split as the core and the browser split them. */
+    private fun wordsOf(line: String): List<String> =
+        line.split(Regex("[^\\p{L}\\p{N}'’-]+")).filter { it.isNotEmpty() }
+
+    /** Which of [words] the box's word is: the one starting where it does in its line, or
+     *  the first of that spelling where the line gives no place. */
+    private fun wordIndex(box: WordBox, words: List<String>): Int {
+        if (box.at >= 0 && box.at <= box.sentence.length) {
+            return wordsOf(box.sentence.substring(0, box.at)).size.takeIf { it < words.size } ?: -1
+        }
+        return words.indexOf(box.word)
     }
 
     /**

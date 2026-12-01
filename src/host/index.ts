@@ -5,7 +5,7 @@
 // once and run on both platforms.
 import {
   annotate, complete, curve, detect, lookUp, meanings, openHomographs, openLanguages, phrase,
-  phraseAround,
+  meantAround,
   readRuns, readScreen, readWiktionary, symbolsOf, typedInMine, wordFor, type Said,
   heard as heardIn,
 } from '@/core';
@@ -395,38 +395,18 @@ export function host(): void {
           ? data.line
           : await lineSaid(data.source, data.target, data.line, data.quick ? 0 : LINE_WAIT_MS)
         : '');
-    // The words around it, where the dictionary holds them as one: "a través de" is
-    // "through", and "través" alone a bend nobody means there. Not around words the reader
-    // selected, which say themselves what is meant: "perro corre por el camino" grew a "y".
+    // The words around it, where the dictionary holds them as one and the line says they are
+    // meant together: "a través de" is "through", and "través" alone a bend nobody means there.
+    // Not around words the reader selected, which say themselves what is meant: "perro corre
+    // por el camino" grew a "y". The core decides, as it does for the phone.
     const selected = /\s/.test(data.word.trim());
     const words = data.line && data.at !== undefined && !selected ? wordsOf(data.line) : [];
-    let span = words.length > 0 ? await phraseAround(data.source, words, data.at ?? 0) : null;
-    let word = span ? words.slice(span[0], span[1]).join(' ') : data.word;
-    const before = span ? (words[span[0] - 1] ?? '') : (data.before ?? '');
-    let looked = await lookUp(word, data.source, data.target, data.accent ?? '', before, drawn);
-    // Only where the translated line says what the phrase means: a dictionary holds "del
-    // brazo", arm in arm, "de color", coloured, and "de una", at once, and in "debajo del
-    // brazo", "un libro de color rojo" and "la foto de una ciudad" none of them is meant. With
-    // no line yet, the word alone; the card asks again once the line is translated.
-    // Nor one that says what the word alone says: "red book" is a "Buch", as "book" is.
-    const same = (a: string[], b: string[]) =>
-      (a[0] ?? '').toLowerCase() === (b[0] ?? '').toLowerCase();
-    const alone = span
-      ? await lookUp(data.word, data.source, data.target, data.accent ?? '', data.before ?? '', drawn)
+    const span = words.length > 0
+      ? await meantAround(words, data.at ?? 0, data.source, data.target, drawn)
       : null;
-    // A pronoun and its verb read as one ("me gusta") are one whatever the line says: the rule
-    // that joins them is the grammar's, not a dictionary entry that may not be meant.
-    if (
-      span &&
-      alone &&
-      looked.pos !== 'expression' &&
-      data.source !== data.target &&
-      (!(drawn && (await saysIn(looked.says, drawn, data.target))) || same(looked.says, alone.says))
-    ) {
-      span = null;
-      word = data.word;
-      looked = alone;
-    }
+    const word = span ? words.slice(span[0], span[1]).join(' ') : data.word;
+    const before = span ? (words[span[0] - 1] ?? '') : (data.before ?? '');
+    const looked = await lookUp(word, data.source, data.target, data.accent ?? '', before, drawn);
     const answer = {
       ...(await described(looked, data.describe ?? false, data.quick ?? false)),
       span,
@@ -603,46 +583,6 @@ async function described(answer: Answer, every: boolean, quick: boolean): Promis
   out = { ...out, described: beyond(out.described, out.says) };
   readings.forEach((reading) => (reading.described = beyond(reading.described, reading.says)));
   return out;
-}
-
-/** Whether a translated line says one of the meanings in [says], as its words or the start of
- *  them - "Arm" in "unter dem Arm", "Arme" for "Arm" - or as forms of them: any of them, since
- *  "a través de" is "across" first and "through" in "He looked through the window". */
-async function saysIn(says: string[], line: string, lang: string): Promise<boolean> {
-  const meanings = says.flatMap((said) => said.split(/[,;/]/)).map((it) => it.trim()).filter(Boolean);
-  const words = line.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
-  // What each of the line's words is a form of, looked up once and only where a meaning is not
-  // in the line as written.
-  let lemmas: Promise<Set<string>> | null = null;
-  const formsOf = () => (lemmas ??= (async () => {
-    const found = new Set<string>();
-    for (const word of words) {
-      const it = await lookUp(word, lang, lang).catch(() => null);
-      if (it?.lemma) found.add(it.lemma.toLowerCase());
-    }
-    return found;
-  })());
-  for (const meaning of meanings) {
-    if (await saysOne(meaning, words, formsOf)) return true;
-  }
-  return false;
-}
-
-/** Whether a translated line, as its [words], says one meaning: see [saysIn]. */
-async function saysOne(meaning: string, words: string[], formsOf: () => Promise<Set<string>>): Promise<boolean> {
-  const first = meaning.toLowerCase();
-  // Each word of the answer by its own stem: one cut from the whole answer, "tener raz", was
-  // the start of no word, and no answer of two words was ever found in its line.
-  const said = (part: string) => {
-    const stem = part.slice(0, Math.max(4, part.length - 2));
-    return words.some((it) => it === part || (part.length >= 5 && it.startsWith(stem)));
-  };
-  const missing = first.split(/\s+/).filter((part) => !said(part));
-  if (missing.length === 0) return true;
-  // And a word the line has in another form, which the line's own dictionary says is a form of
-  // it: "tener razón" is said in "Tienes razón", whose "tienes" is the dictionary's "tener".
-  const lemmas = await formsOf();
-  return missing.every((part) => lemmas.has(part));
 }
 
 /** When each pack of a language's words in another was last found missing. */

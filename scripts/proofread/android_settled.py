@@ -8,6 +8,9 @@ request by translating the word on its own, which drew "est" as whatever a machi
 bare word and marked it a guess. The card the side button shows asks the same: it comes up with
 what the word says alone and is drawn again once its line has been translated.
 
+And "través" in "a través de" is the expression "through" where the line says so, the core
+deciding for the phone as it does for the browser.
+
 This reads the published French dictionary and Firefox's own French model on the emulator,
 over two lines that ask the same two words the two different ways, and the published Spanish
 dictionary over a line about a park bench, where "banco" has to be the bench and not the bank
@@ -34,6 +37,9 @@ PAGES = {
     "french": ("fr", {"est": "he is", "court": "he runs"}),
     "frenchShort": ("fr", {"est": "he is", "court": "short"}),
     "bench": ("es", {"banco": "bench", "siento": "I sit down"}),
+    # Words the dictionary holds as one and the line says are meant together: the card answers
+    # the expression, "through", where "través" alone is a bend.
+    "through": ("es", {"través": "through"}),
 }
 
 # How long the model may take to arrive the first time, from Mozilla's own servers.
@@ -79,7 +85,10 @@ def main():
             # Read as it stood when the finger lifted: the card comes up with what the word
             # alone says and is drawn again once its line has been translated behind it.
             texts, _ = card_while_held(dev, word, newest=True)
-            lead = next((t for t in texts if t != word and not t.startswith("/")), None)
+            # Past the word itself, or the expression it is part of, and its transcription; and
+            # the first of a sense's words ("through" of "through, via").
+            lead = next((t for t in texts if word not in t.split() and not t.startswith("/")), None)
+            lead = lead.split(",")[0].strip() if lead else lead
             line = re.findall(r"TOOLTIP line (?!says )(.*)", dev.lines("TOOLTIP line"))
             print(f"  {page}: the card for {word!r} leads with {lead!r} "
                   f"({texts or 'no card'}), the line said {line[-1:] or 'nothing'}")

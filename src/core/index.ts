@@ -92,16 +92,19 @@ export async function openLanguages(): Promise<string[]> {
 }
 
 /**
- * Where the words around the one at [at] are one entry of [source]'s dictionary - "a través
- * de", "a lo lejos" - as its start and end in [words]; null where they are not.
+ * Where the words around the one at [at] are an expression the reader means - "a través de"
+ * where the line translated, [drawn], says "through" - as its start and end in [words]; null
+ * where the word is meant alone. The core decides, for both platforms.
  */
-export async function phraseAround(
-  source: string,
+export async function meantAround(
   words: string[],
-  at: number
+  at: number,
+  source: string,
+  target: string,
+  drawn: string
 ): Promise<[number, number] | null> {
   const it = await coreReady();
-  const span = it.phraseAround(source, words, at);
+  const span = it.meantAround(words, at, source, target, drawn);
   return span.length === 2 ? [span[0], span[1]] : null;
 }
 

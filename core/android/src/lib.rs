@@ -268,6 +268,54 @@ pub extern "system" fn Java_io_github_nanbiz_phonetix_core_Lex_wordFor<'a>(
 }
 
 /// One word, as JSON, because an Answer is a tree and the boundary carries text.
+/// Where the words around the one at [at] are an expression the reader means, given the line
+/// [drawn] translated, as "start end"; empty where the word is meant alone. The words arrive
+/// one a line, which is all the boundary needs to carry them.
+#[no_mangle]
+pub extern "system" fn Java_io_github_nanbiz_phonetix_core_Lex_meantAround<'a>(
+    mut env: JNIEnv<'a>,
+    _class: JClass,
+    core: jlong,
+    words: JString,
+    at: jni::sys::jint,
+    source: JString,
+    target: JString,
+    drawn: JString,
+) -> jni::objects::JString<'a> {
+    let empty = env.new_string("").expect("a string the vm can hold");
+    if core == 0 || at < 0 {
+        return empty;
+    }
+    let mut text = |it: &JString| -> String { env.get_string(it).map(Into::into).unwrap_or_default() };
+    let (words, source, target, drawn) = (text(&words), text(&source), text(&target), text(&drawn));
+    let words: Vec<&str> = words.split('\n').collect();
+    // Safety: as above.
+    let guard = lock_core(core);
+    let core = &*guard;
+    let open = lexcore::resolve::Open {
+        source: core.packs.get(&source),
+        target: core.packs.get(&target),
+        ipa_only: false,
+        accent: "",
+        accent_pack: None,
+        said: Some(drawn.as_str()).filter(|it| !it.is_empty()),
+        classifier: None,
+        others: None,
+        defines: core.packs.get(&format!("def-{source}")),
+        in_reader: core.packs.get(&format!("{source}-in-{target}")),
+    };
+    let span = lexcore::resolve::meant_around(
+        &words,
+        at as usize,
+        &lexcore::answer::Lang(source.clone()),
+        &lexcore::answer::Lang(target.clone()),
+        &open,
+    );
+    drop(guard);
+    let written = span.map(|(start, end)| format!("{start} {end}")).unwrap_or_default();
+    env.new_string(written).unwrap_or(empty)
+}
+
 #[no_mangle]
 pub extern "system" fn Java_io_github_nanbiz_phonetix_core_Lex_lookUp<'a>(
     mut env: JNIEnv<'a>,

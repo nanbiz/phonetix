@@ -51,7 +51,7 @@ fn clitic(lang: &str, word: &str) -> Option<(&'static str, &'static str, &'stati
 
 /// The lemma a spelling is a form of, where the dictionary files it as one: "gusta" is
 /// "third-person singular present indicative of gustar".
-fn lemma_of<D: AsRef<[u8]>>(pack: &Pack<D>, spelling: &str) -> Option<String> {
+pub(crate) fn lemma_of<D: AsRef<[u8]>>(pack: &Pack<D>, spelling: &str) -> Option<String> {
     pack.lookup(&spelling.to_lowercase())
         .into_iter()
         .find_map(|entry| {

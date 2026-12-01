@@ -288,6 +288,41 @@ impl Core {
             .unwrap_or_default()
     }
 
+    /// Where the words around the one at [at] are an expression the reader means, given the
+    /// line [drawn] translated, as its start and end; empty where the word is meant alone.
+    #[wasm_bindgen(js_name = meantAround)]
+    pub fn meant_around(
+        &self,
+        words: Vec<String>,
+        at: u32,
+        source: &str,
+        target: &str,
+        drawn: &str,
+    ) -> Vec<u32> {
+        let open = Open {
+            source: self.packs.get(source),
+            target: self.packs.get(target),
+            ipa_only: false,
+            accent: "",
+            accent_pack: None,
+            said: Some(drawn).filter(|it| !it.is_empty()),
+            classifier: self.classifiers.get(source),
+            others: None,
+            defines: self.packs.get(&format!("def-{source}")),
+            in_reader: self.packs.get(&format!("{source}-in-{target}")),
+        };
+        let words: Vec<&str> = words.iter().map(String::as_str).collect();
+        lexcore::resolve::meant_around(
+            &words,
+            at as usize,
+            &lexcore::answer::Lang(source.into()),
+            &lexcore::answer::Lang(target.into()),
+            &open,
+        )
+        .map(|(start, end)| vec![start as u32, end as u32])
+        .unwrap_or_default()
+    }
+
     /// One word, as JSON, because an Answer is a tree and the boundary carries text.
     #[wasm_bindgen(js_name = lookUp)]
     pub fn look_up(
