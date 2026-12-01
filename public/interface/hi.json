@@ -272,7 +272,10 @@
     "updating-to": "%s पर अपडेट हो रहा है",
     "up-to-date": "अप टू डेट (%s)",
     "checked-recently": "अभी-अभी जाँचा गया (%s)",
-    "update-no-answer": "अपडेट जाँच से कोई जवाब नहीं"
+    "update-no-answer": "अपडेट जाँच से कोई जवाब नहीं",
+    "button-turn-off": "Phonetix बंद करें",
+    "button-turn-on": "Phonetix चालू करें",
+    "button-settings": "सेटिंग"
   },
   "rows": {
     "on": {

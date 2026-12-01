@@ -272,7 +272,10 @@
     "updating-to": "Mise à jour vers %s",
     "up-to-date": "À jour (%s)",
     "checked-recently": "Vérifié il y a un instant (%s)",
-    "update-no-answer": "Pas de réponse de la recherche de mises à jour"
+    "update-no-answer": "Pas de réponse de la recherche de mises à jour",
+    "button-turn-off": "Désactiver Phonetix",
+    "button-turn-on": "Activer Phonetix",
+    "button-settings": "Paramètres"
   },
   "rows": {
     "on": {

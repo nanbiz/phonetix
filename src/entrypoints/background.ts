@@ -6,12 +6,14 @@ import { host } from '@/host';
 import { current, set } from '@/settings';
 import { primeRecorder } from '@/host/speech';
 import { followBuilds, followReleases, reachOpenPages } from '@/host/rebuilt';
+import { buttonSwitches } from '@/host/button';
 
 export default defineBackground({
   // Safari on the iPhone runs only a background page that may be unloaded between events.
   persistent: { safari: false },
   main() {
     host();
+    buttonSwitches();
     reachOpenPages();
     followBuilds();
     followReleases();

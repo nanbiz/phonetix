@@ -272,7 +272,10 @@
     "updating-to": "Đang cập nhật lên %s",
     "up-to-date": "Đã cập nhật (%s)",
     "checked-recently": "Vừa kiểm tra (%s)",
-    "update-no-answer": "Không có phản hồi từ việc kiểm tra cập nhật"
+    "update-no-answer": "Không có phản hồi từ việc kiểm tra cập nhật",
+    "button-turn-off": "Tắt Phonetix",
+    "button-turn-on": "Bật Phonetix",
+    "button-settings": "Cài đặt"
   },
   "rows": {
     "on": {

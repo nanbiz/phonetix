@@ -272,7 +272,10 @@
     "updating-to": "Обновление до %s",
     "up-to-date": "Актуальная версия (%s)",
     "checked-recently": "Проверено только что (%s)",
-    "update-no-answer": "Проверка обновлений не ответила"
+    "update-no-answer": "Проверка обновлений не ответила",
+    "button-turn-off": "Выключить Phonetix",
+    "button-turn-on": "Включить Phonetix",
+    "button-settings": "Настройки"
   },
   "rows": {
     "on": {

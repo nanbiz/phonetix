@@ -272,7 +272,10 @@
     "updating-to": "%s sürümüne güncelleniyor",
     "up-to-date": "Güncel (%s)",
     "checked-recently": "Az önce denetlendi (%s)",
-    "update-no-answer": "Güncelleme denetiminden yanıt yok"
+    "update-no-answer": "Güncelleme denetiminden yanıt yok",
+    "button-turn-off": "Phonetix'i kapat",
+    "button-turn-on": "Phonetix'i aç",
+    "button-settings": "Ayarlar"
   },
   "rows": {
     "on": {

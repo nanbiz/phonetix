@@ -272,7 +272,10 @@
     "updating-to": "Ενημέρωση σε %s",
     "up-to-date": "Ενημερωμένο (%s)",
     "checked-recently": "Ελέγχθηκε πριν από λίγο (%s)",
-    "update-no-answer": "Καμία απάντηση από τον έλεγχο ενημερώσεων"
+    "update-no-answer": "Καμία απάντηση από τον έλεγχο ενημερώσεων",
+    "button-turn-off": "Απενεργοποίηση Phonetix",
+    "button-turn-on": "Ενεργοποίηση Phonetix",
+    "button-settings": "Ρυθμίσεις"
   },
   "rows": {
     "on": {

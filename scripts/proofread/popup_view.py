@@ -183,7 +183,7 @@ def real_popup(cdp, extid):
             break
     print(f"  on its way: {coming}")
     opened = evaluate(
-        cdp, session, "chrome.action.openPopup().then(() => 'opened', e => String(e))")
+        cdp, session, "chrome.action.setPopup({popup: 'popup.html'}).then(() => chrome.action.openPopup()).then(() => 'opened', e => String(e))")
     if opened != "opened":
         return [f"the popup would not open from the toolbar button: {opened}"]
     popup = None

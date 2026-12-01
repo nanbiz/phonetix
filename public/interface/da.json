@@ -272,7 +272,10 @@
     "updating-to": "Opdaterer til %s",
     "up-to-date": "Opdateret (%s)",
     "checked-recently": "Tjekket for et øjeblik siden (%s)",
-    "update-no-answer": "Intet svar fra opdateringstjekket"
+    "update-no-answer": "Intet svar fra opdateringstjekket",
+    "button-turn-off": "Slå Phonetix fra",
+    "button-turn-on": "Slå Phonetix til",
+    "button-settings": "Indstillinger"
   },
   "rows": {
     "on": {

@@ -272,7 +272,10 @@
     "updating-to": "Päivitetään versioon %s",
     "up-to-date": "Ajan tasalla (%s)",
     "checked-recently": "Tarkistettu hetki sitten (%s)",
-    "update-no-answer": "Päivitystarkistus ei vastannut"
+    "update-no-answer": "Päivitystarkistus ei vastannut",
+    "button-turn-off": "Poista Phonetix käytöstä",
+    "button-turn-on": "Ota Phonetix käyttöön",
+    "button-settings": "Asetukset"
   },
   "rows": {
     "on": {

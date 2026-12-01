@@ -272,7 +272,10 @@
     "updating-to": "กำลังอัปเดตเป็น %s",
     "up-to-date": "เป็นเวอร์ชันล่าสุด (%s)",
     "checked-recently": "เพิ่งตรวจสอบไป (%s)",
-    "update-no-answer": "ไม่มีการตอบกลับจากการตรวจหาอัปเดต"
+    "update-no-answer": "ไม่มีการตอบกลับจากการตรวจหาอัปเดต",
+    "button-turn-off": "ปิด Phonetix",
+    "button-turn-on": "เปิด Phonetix",
+    "button-settings": "การตั้งค่า"
   },
   "rows": {
     "on": {

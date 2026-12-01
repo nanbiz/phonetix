@@ -73,6 +73,10 @@ export default defineConfig({
     // for the zip's name. A build of uncommitted work has its commit's name and version and
     // is picked up once committed.
     'build:manifestGenerated': (wxt, manifest) => {
+      // The button's press turns Phonetix off or on, and the settings open from its menu
+      // (src/host/button.ts); a popup named here would take the press.
+      const button = (manifest.action ?? manifest.browser_action) as { default_popup?: string } | undefined;
+      if (button) delete button.default_popup;
       if (wxt.config.browser === 'firefox' || wxt.config.command !== 'build') return;
       const background = manifest.background;
       if (!background || !('service_worker' in background)) return;
@@ -119,7 +123,7 @@ export default defineConfig({
     // (406) and serves the same file to Firefox, so the extension names Firefox to that
     // server alone. Firefox needs nothing.
     permissions: browser === 'firefox' || browser === 'safari'
-      ? ['storage', 'tabs']
+      ? ['storage', 'tabs', 'contextMenus']
       : ['storage', 'tabs', 'offscreen', 'declarativeNetRequest', 'alarms', 'scripting', 'contextMenus'],
     host_permissions: ['<all_urls>'],
     // Without reaching for the mouse, on the surface where a reader already has both hands on

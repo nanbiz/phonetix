@@ -63,7 +63,7 @@ def popup(cdp, extid, page_target):
     session = cdp.send(
         "Target.attachToTarget", {"targetId": worker["targetId"], "flatten": True},
     )["sessionId"]
-    opened = evaluate(cdp, session, "chrome.action.openPopup().then(() => 'opened', e => String(e))")
+    opened = evaluate(cdp, session, "chrome.action.setPopup({popup: 'popup.html'}).then(() => chrome.action.openPopup()).then(() => 'opened', e => String(e))")
     if opened != "opened":
         raise SystemExit(f"FAIL - the popup would not open: {opened}")
     for _ in range(20):

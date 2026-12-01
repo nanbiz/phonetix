@@ -272,7 +272,10 @@
     "updating-to": "Bijwerken naar %s",
     "up-to-date": "Up-to-date (%s)",
     "checked-recently": "Zojuist gecontroleerd (%s)",
-    "update-no-answer": "Geen antwoord van de updatecontrole"
+    "update-no-answer": "Geen antwoord van de updatecontrole",
+    "button-turn-off": "Phonetix uitzetten",
+    "button-turn-on": "Phonetix aanzetten",
+    "button-settings": "Instellingen"
   },
   "rows": {
     "on": {

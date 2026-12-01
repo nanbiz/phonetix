@@ -18,6 +18,11 @@ void current().then((settings) => {
 });
 document.documentElement.classList.add(...themeOf(dark).split(' '));
 
+// Opened from the button's menu, which gave the button this popup for the one opening: the
+// button has its press back, which turns Phonetix off or on (src/host/button.ts). Opened in a
+// tab, the button has none already.
+void (browser.action ?? browser.browserAction)?.setPopup({ popup: '' }).catch(() => undefined);
+
 const app = document.getElementById('app')!;
 
 // A whole number of pixels tall. The browser sizes the popup window to the document and rounds

@@ -272,7 +272,10 @@
     "updating-to": "%s(으)로 업데이트 중",
     "up-to-date": "최신 버전 (%s)",
     "checked-recently": "방금 확인함 (%s)",
-    "update-no-answer": "업데이트 확인에서 응답이 없음"
+    "update-no-answer": "업데이트 확인에서 응답이 없음",
+    "button-turn-off": "Phonetix 끄기",
+    "button-turn-on": "Phonetix 켜기",
+    "button-settings": "설정"
   },
   "rows": {
     "on": {

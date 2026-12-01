@@ -272,7 +272,10 @@
     "updating-to": "Memperbarui ke %s",
     "up-to-date": "Sudah terbaru (%s)",
     "checked-recently": "Baru saja diperiksa (%s)",
-    "update-no-answer": "Tidak ada jawaban dari pemeriksaan pembaruan"
+    "update-no-answer": "Tidak ada jawaban dari pemeriksaan pembaruan",
+    "button-turn-off": "Matikan Phonetix",
+    "button-turn-on": "Nyalakan Phonetix",
+    "button-settings": "Setelan"
   },
   "rows": {
     "on": {

@@ -272,7 +272,10 @@
     "updating-to": "%s に更新中",
     "up-to-date": "最新です (%s)",
     "checked-recently": "先ほど確認しました (%s)",
-    "update-no-answer": "アップデートの確認から応答がありません"
+    "update-no-answer": "アップデートの確認から応答がありません",
+    "button-turn-off": "Phonetix をオフにする",
+    "button-turn-on": "Phonetix をオンにする",
+    "button-settings": "設定"
   },
   "rows": {
     "on": {

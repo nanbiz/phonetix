@@ -272,7 +272,10 @@
     "updating-to": "در حال به‌روزرسانی به %s",
     "up-to-date": "به‌روز (%s)",
     "checked-recently": "همین الان بررسی شد (%s)",
-    "update-no-answer": "پاسخی از بررسی به‌روزرسانی نیامد"
+    "update-no-answer": "پاسخی از بررسی به‌روزرسانی نیامد",
+    "button-turn-off": "خاموش کردن Phonetix",
+    "button-turn-on": "روشن کردن Phonetix",
+    "button-settings": "تنظیمات"
   },
   "rows": {
     "on": {

@@ -272,7 +272,10 @@
     "updating-to": "Uppdaterar till %s",
     "up-to-date": "Uppdaterad (%s)",
     "checked-recently": "Kontrollerades nyss (%s)",
-    "update-no-answer": "Inget svar från uppdateringskontrollen"
+    "update-no-answer": "Inget svar från uppdateringskontrollen",
+    "button-turn-off": "Stäng av Phonetix",
+    "button-turn-on": "Slå på Phonetix",
+    "button-settings": "Inställningar"
   },
   "rows": {
     "on": {

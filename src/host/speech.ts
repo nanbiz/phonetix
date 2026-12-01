@@ -176,10 +176,11 @@ function openRecorder(): Promise<Arriving> {
   const button = browser.action ?? browser.browserAction;
   void button.setPopup({ popup: '/listen.html' });
   const opened = button.openPopup();
-  // The popup is the settings view again as soon as this one is open, or failed to open.
+  // The button has its press back as soon as this one is open, or failed to open: it has no
+  // popup of its own (src/host/button.ts).
   void opened
     .catch(() => undefined)
-    .then(() => button.setPopup({ popup: '/popup.html' }));
+    .then(() => button.setPopup({ popup: '' }));
   return Promise.all([begun, opened]).then(([it]) => it).finally(() => (started = null));
 }
 

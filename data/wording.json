@@ -597,6 +597,9 @@
     "updating-to": "Updating to %s",
     "up-to-date": "Up to date (%s)",
     "checked-recently": "Checked a moment ago (%s)",
-    "update-no-answer": "No answer from the update check"
+    "update-no-answer": "No answer from the update check",
+    "button-turn-off": "Turn Phonetix off",
+    "button-turn-on": "Turn Phonetix on",
+    "button-settings": "Settings"
   }
 }

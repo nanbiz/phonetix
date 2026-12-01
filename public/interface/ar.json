@@ -272,7 +272,10 @@
     "updating-to": "جارٍ التحديث إلى %s",
     "up-to-date": "محدَّث (%s)",
     "checked-recently": "تم التحقق قبل لحظات (%s)",
-    "update-no-answer": "لا رد من التحقق من التحديثات"
+    "update-no-answer": "لا رد من التحقق من التحديثات",
+    "button-turn-off": "إيقاف Phonetix",
+    "button-turn-on": "تشغيل Phonetix",
+    "button-settings": "الإعدادات"
   },
   "rows": {
     "on": {

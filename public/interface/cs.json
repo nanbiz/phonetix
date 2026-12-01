@@ -272,7 +272,10 @@
     "updating-to": "Aktualizuje se na %s",
     "up-to-date": "Aktuální (%s)",
     "checked-recently": "Zkontrolováno před chvílí (%s)",
-    "update-no-answer": "Kontrola aktualizací neodpověděla"
+    "update-no-answer": "Kontrola aktualizací neodpověděla",
+    "button-turn-off": "Vypnout Phonetix",
+    "button-turn-on": "Zapnout Phonetix",
+    "button-settings": "Nastavení"
   },
   "rows": {
     "on": {

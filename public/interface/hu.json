@@ -272,7 +272,10 @@
     "updating-to": "Frissítés erre: %s",
     "up-to-date": "Naprakész (%s)",
     "checked-recently": "Az imént ellenőrizve (%s)",
-    "update-no-answer": "A frissítéskeresés nem válaszolt"
+    "update-no-answer": "A frissítéskeresés nem válaszolt",
+    "button-turn-off": "Phonetix kikapcsolása",
+    "button-turn-on": "Phonetix bekapcsolása",
+    "button-settings": "Beállítások"
   },
   "rows": {
     "on": {

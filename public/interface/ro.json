@@ -272,7 +272,10 @@
     "updating-to": "Se actualizează la %s",
     "up-to-date": "Actualizat (%s)",
     "checked-recently": "Verificat acum un moment (%s)",
-    "update-no-answer": "Niciun răspuns de la verificarea actualizărilor"
+    "update-no-answer": "Niciun răspuns de la verificarea actualizărilor",
+    "button-turn-off": "Dezactivează Phonetix",
+    "button-turn-on": "Activează Phonetix",
+    "button-settings": "Setări"
   },
   "rows": {
     "on": {
