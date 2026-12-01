@@ -1278,9 +1278,10 @@ async function selected(): Promise<void> {
 }
 
 /**
- * Where on a selection the card points: the line of it nearest the pointer, where the pointer
- * is along it, which is where the reader let go. Pointed at the middle of the whole selection, a
- * line-wide one had its card in the middle of the page, away from the hand.
+ * Where on a selection the card points: across where the reader let go, which is where the hand
+ * is, and as tall as the whole selection, so the card stands clear of every line of it. Pointed
+ * at the middle of the selection, a line-wide one had its card in the middle of the page, away
+ * from the hand; pointed at the one line let go on, the card covered the lines above it.
  */
 function whereLetGo(range: Range): DOMRect {
   const lines = [...range.getClientRects()].filter((box) => box.width > 0 && box.height > 0);
@@ -1288,7 +1289,9 @@ function whereLetGo(range: Range): DOMRect {
   const middle = (box: DOMRect) => Math.abs(box.top + box.height / 2 - pointer.y);
   const line = lines.reduce((best, box) => (middle(box) < middle(best) ? box : best));
   const x = Math.min(Math.max(pointer.x, line.left), line.right);
-  return new DOMRect(x - 1, line.top, 2, line.height);
+  const top = Math.min(...lines.map((box) => box.top));
+  const bottom = Math.max(...lines.map((box) => box.bottom));
+  return new DOMRect(x - 1, top, 2, bottom - top);
 }
 
 /**
@@ -1334,6 +1337,17 @@ async function askPhrase(
   range: Range | null = null
 ): Promise<void> {
   if (text.length > PHRASE_LIMIT) return;
+  // Where the words are, measured now: a pass that draws the page while the answer is asked for
+  // puts the page's text back and takes it out again, which collapses a range over it, and the
+  // light then lit nothing and the card went with a range that pointed nowhere. The element
+  // that holds them is never replaced, so it is what the card and the light follow.
+  const lines = range ? linesOf(range) : [];
+  // Where the selection starts rather than what holds all of it, which for two paragraphs is
+  // the box that scrolls them and never moves itself; and the page's element, not a word drawn.
+  const start = range?.startContainer ?? null;
+  const startElement = start instanceof Element ? start : (start?.parentElement ?? null);
+  const holder = startElement?.closest(`.${WORD}`)?.parentElement ?? startElement;
+  const held = holder?.getBoundingClientRect() ?? null;
   // What the text itself is in, where it says enough to tell: a page tagged German around an
   // English answer is English where the reader selected it, and asking the engine to translate
   // it as German handed the same English back as a guess.
@@ -1358,7 +1372,6 @@ async function askPhrase(
   // Asked for by selecting, so there is no word to come in from and nothing to pass through;
   // swept with the side button, it is read while the finger is down and touched by nothing.
   // Lit the way a word the pointer is on is lit, line by line.
-  const lines = range ? linesOf(range) : [];
   anchored = null;
   show(answer, box, {
     recorded: false,
@@ -1376,6 +1389,35 @@ async function askPhrase(
   phraseUp = range !== null;
   emberSpan(lines);
   if (phraseUp) unselected(true);
+  if (holder && held) keepWithPhrase(holder, held, lines, box);
+}
+
+/**
+ * Keep a phrase's card and its light with the words, as a word's card is kept with its word:
+ * a page that scrolls a box of its own moves them with no event this page hears, and the card
+ * stayed where the words had been while the light lit the lines that came there instead. Off
+ * the screen, or gone from the page, the words have no card.
+ */
+function keepWithPhrase(holder: Element, from: DOMRect, lines: DOMRect[], box: DOMRect): void {
+  let was = from;
+  const shifted = (r: DOMRect, now: DOMRect) =>
+    new DOMRect(r.left + now.left - from.left, r.top + now.top - from.top, r.width, r.height);
+  const step = () => {
+    if (!phraseUp || !showing()) return;
+    const now = holder.getBoundingClientRect();
+    if (now.top !== was.top || now.left !== was.left) {
+      const words = shifted(box, now);
+      if (!holder.isConnected || words.bottom < 0 || words.top > window.innerHeight) {
+        hide();
+        return;
+      }
+      moveTo(words);
+      emberSpan(lines.map((line) => shifted(line, now)));
+      was = now;
+    }
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 }
 
 /**
@@ -1425,8 +1467,9 @@ function unselected(on: boolean): void {
  *  with a press elsewhere or Escape. */
 let phraseUp = false;
 
-/** How much text a phrase card will answer. Past this a reader is selecting a page, not a clause. */
-const PHRASE_LIMIT = 240;
+/** How much text a phrase card will answer: a paragraph, which is what a reader selects to have
+ *  one read out or translated. Past this a reader is selecting a page. */
+const PHRASE_LIMIT = 800;
 
 /** The word the card on screen is about, so it can be put back where that word is now. */
 let anchored: Anchor | null = null;
@@ -1740,6 +1783,10 @@ function gestures(): void {
     const found = wordAt(event.target);
     if (!found) return;
     if (touched) return;
+    // From one part of the same word to another - the answer drawn in its place to the word
+    // laid over it - is no way in: it set the card's wait going again on every move, and the
+    // card never came.
+    if (wordAt(event.relatedTarget)?.element === found.element) return;
     // What the page wrote, over what was drawn in its place, while the pointer is on it: the
     // card does not print the word, since it is on the page, and a word Phonetix replaced is
     // shown there. Laid over the drawn box rather than put back into the line, which would
@@ -1755,7 +1802,12 @@ function gestures(): void {
   });
   const leftWord = (event: MouseEvent) => {
     if (inside(event.target)) return;
-    if (!wordAt(event.target)) return;
+    const left = wordAt(event.target);
+    if (!left) return;
+    // Within the word, from the answer to the word shown over it: the word is not left. Taken
+    // for leaving, it took the word away again, the answer came back under the pointer, the
+    // word was shown again, and the card's wait started over each time.
+    if (wordAt(event.relatedTarget)?.element === left.element) return;
     if (opening) clearTimeout(opening);
     unreveal();
     // Not where the word left a still cursor, which is a scroll: the browser reports the way

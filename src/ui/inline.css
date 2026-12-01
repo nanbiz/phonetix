@@ -21,11 +21,13 @@
 .px-rep .px-gl + .px-ph { margin-left: 0.3em; font-size: calc(1em * var(--ruby-ipa-scale)); }
 .px-keep { }
 /* an unswapped unit: untouched pixels, tappable */
-/* What the swap covered up, shown in place while the cursor is on it. No measuring: it is laid
-   centred on the painted box, so it lands on the same pixels in every browser, and the room
-   the two forms differ by falls evenly on both sides of it rather than all after it, where it
-   read as a gap the word had opened. It paints an opaque ground taken from the page beneath
-   it rather than letting both forms show through each other. */
-.px-was { position: absolute; left: 50%; transform: translateX(-50%); bottom: 0; display: none; white-space: nowrap; background: var(--px-page-bg, var(--color-surface)); color: var(--color-ink); border-radius: var(--radius-bar); padding: 0 2px; z-index: 1; }
-.px-w.px-showing > .px-was { display: inline-block; }
+/* What the swap covered up, shown in place while the cursor is on it, laid over the line rather
+   than put back into it, which would set the line jumping under a reader moving across it. No
+   measuring: it is centred on the painted box and exactly as tall, top to bottom, so it lands on
+   the same pixels in every browser and the room the two forms differ by falls evenly on both
+   sides. Wider than the swap it covers its neighbours, so it is a piece lifted off the page: the
+   page's own ground, an edge and a shadow, where without them its letters ran into the next
+   word's. */
+.px-was { position: absolute; left: 50%; transform: translateX(-50%); top: 0; bottom: 0; display: none; align-items: center; white-space: nowrap; background: var(--px-page-bg, var(--color-surface)); color: var(--color-ink); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-bar); box-shadow: var(--shadow-lifted); padding: 0 4px; z-index: 1; }
+.px-w.px-showing > .px-was { display: inline-flex; }
 .px-w.px-showing > .px-rep { visibility: hidden; }

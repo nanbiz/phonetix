@@ -234,16 +234,21 @@ export function host(): void {
     // word it does not hold, a name most often. Only where every word has one: a phrase with a
     // word missing would be read as if it were said that way whole.
     await open(data.source).catch(() => null);
-    const words = data.text
+    const written = data.text
       .split(/\s+/)
-      .map((word) => word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ''))
-      .filter(Boolean);
+      .map((word) => ({ word: word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ''), raw: word }))
+      .filter(({ word }) => word);
+    const words = written.map(({ word }) => word);
     const each = await Promise.all(
-      words.map((word) =>
-        lookUp(word, data.source, data.source, data.accent ?? '').then(
-          (it) => it.ipa[0] ?? '',
-          () => ''
-        )
+      written.map(({ word, raw }) =>
+        // A transcription the text quotes ("u is long in /ʃut/") is how it is said already:
+        // looked up, it is no word, and the voice spelled it out letter by letter.
+        inIpa(raw, word)
+          ? Promise.resolve(word)
+          : lookUp(word, data.source, data.source, data.accent ?? '').then(
+            (it) => it.ipa[0] ?? '',
+            () => ''
+          )
       )
     );
     const missing = words.filter((_, at) => !each[at]);
@@ -447,6 +452,16 @@ export function host(): void {
   });
 }
 
+
+/**
+ * Whether a word of a text is a transcription rather than a word: set between the slashes or
+ * brackets transcriptions are written in, or holding a letter only the phonetic alphabet has.
+ */
+function inIpa(raw: string, word: string): boolean {
+  if (/^[/[].*[/\]][^\p{L}]*$/u.test(raw) && /\p{L}/u.test(word)) return true;
+  // Not every modifier letter: the apostrophes of Hawaiian and Ukrainian are letters of words.
+  return /[\u0250-\u02AF\u02C8\u02CC\u02D0\u1D00-\u1DBF]/u.test(word);
+}
 
 /** Which languages a batch is being read between, and in which accent. */
 interface Languages {

@@ -103,6 +103,8 @@ if [[ "$what" == all || "$what" == browser ]]; then
     nix shell nixpkgs#firefox -c uv run python scripts/proofread/quoted_word.py
   step "a language met on three pages is offered, and the star keeps a word" \
     nix shell nixpkgs#firefox -c uv run python scripts/proofread/met_and_kept.py
+  step "on a chat page that scrolls in a box, selections and drawn words have cards that fit and follow" \
+    uv run python scripts/proofread/chat_page.py
   step "an open page keeps its cards when the extension is reloaded into a new build" \
     uv run python scripts/proofread/rebuilt.py
 fi
