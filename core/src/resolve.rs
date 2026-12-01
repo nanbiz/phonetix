@@ -2320,7 +2320,10 @@ fn says_in<D: AsRef<[u8]>>(says: &[String], line: &str, wanted: Option<&Pack<D>>
         .filter(|it| !it.is_empty());
     for meaning in meanings {
         let lowered = meaning.to_lowercase();
-        let missing: Vec<&str> = lowered.split_whitespace().filter(|part| !said(part)).collect();
+        let missing: Vec<&str> = lowered
+            .split_whitespace()
+            .filter(|part| !said(part))
+            .collect();
         if missing.is_empty() {
             return true;
         }
@@ -2332,7 +2335,10 @@ fn says_in<D: AsRef<[u8]>>(says: &[String], line: &str, wanted: Option<&Pack<D>>
                 .map(|lemma| lemma.to_lowercase())
                 .collect()
         });
-        if missing.iter().all(|part| lemmas.iter().any(|lemma| lemma == part)) {
+        if missing
+            .iter()
+            .all(|part| lemmas.iter().any(|lemma| lemma == part))
+        {
             return true;
         }
     }
@@ -2866,10 +2872,12 @@ fn read_found<D: AsRef<[u8]>>(
         .or_else(|| {
             // Not from one word of grammar to another: every German line has a "das" and a
             // "die" in it, and "Esto es" was read as "aquéllas", "those ones", for its "Das".
+            // An English one, though, is told apart by the line: "content to the Internet" is
+            // the preposition, "a", and not the infinitive's "que" the line never says.
             let grammar = |answer: &Answer| by_kind(answer.pos.as_deref().unwrap_or("")) <= 1;
             chosen_by_translation(&meant, &verbs, &fits, open.said)
                 .filter(|at| !seldom(&all[*at]) || all.iter().all(seldom))
-                .filter(|at| !(grammar(&all[0]) && grammar(&all[*at])))
+                .filter(|at| source.0 == "en" || !(grammar(&all[0]) && grammar(&all[*at])))
         })
         .or_else(|| by_meaning.as_ref().map(|(at, _)| *at))
         .or_else(|| chosen_by_training(&all, spelling, before, open))
