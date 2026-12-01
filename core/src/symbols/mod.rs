@@ -611,8 +611,14 @@ mod tests {
         // A diphthong's halves are the pair, not two vowels.
         assert_eq!(lengths("ɡoʊ", "en"), vec![pair("o", ""), pair("ʊ", "")]);
         // Said in its name, which is what a card shows.
-        assert_eq!(explain_in("ʃut", "en")[1].name, "long close back rounded vowel");
-        assert_eq!(explain_in("fʊt", "en")[1].name, "short near-close back rounded vowel");
+        assert_eq!(
+            explain_in("ʃut", "en")[1].name,
+            "long close back rounded vowel"
+        );
+        assert_eq!(
+            explain_in("fʊt", "en")[1].name,
+            "short near-close back rounded vowel"
+        );
     }
 
     #[test]

@@ -286,7 +286,8 @@ pub extern "system" fn Java_io_github_nanbiz_phonetix_core_Lex_meantAround<'a>(
     if core == 0 || at < 0 {
         return empty;
     }
-    let mut text = |it: &JString| -> String { env.get_string(it).map(Into::into).unwrap_or_default() };
+    let mut text =
+        |it: &JString| -> String { env.get_string(it).map(Into::into).unwrap_or_default() };
     let (words, source, target, drawn) = (text(&words), text(&source), text(&target), text(&drawn));
     let words: Vec<&str> = words.split('\n').collect();
     // Safety: as above.
@@ -312,7 +313,9 @@ pub extern "system" fn Java_io_github_nanbiz_phonetix_core_Lex_meantAround<'a>(
         &open,
     );
     drop(guard);
-    let written = span.map(|(start, end)| format!("{start} {end}")).unwrap_or_default();
+    let written = span
+        .map(|(start, end)| format!("{start} {end}"))
+        .unwrap_or_default();
     env.new_string(written).unwrap_or(empty)
 }
 
