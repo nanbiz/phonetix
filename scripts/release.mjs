@@ -90,14 +90,16 @@ if (env.MOZ_API_KEY && env.MOZ_API_SECRET) {
   // Unlisted, as the add-on is on addons.mozilla.org: signed there and installed from this
   // release. With the source the build was made from, which Mozilla's reviewers ask for
   // because what ships is bundled and carries WebAssembly.
-  run('pnpm', ['dlx', 'web-ext@latest', 'sign',
+  // The key and secret go in web-ext's own environment variables rather than its arguments,
+  // which any process on the machine can list and an error prints back whole. web-ext is a
+  // version that has been out a while, not whatever was published this minute.
+  run('pnpm', ['dlx', 'web-ext@10.8.0', 'sign',
     '--channel=unlisted',
     '--approval-timeout=5400000',
-    `--api-key=${env.MOZ_API_KEY}`,
-    `--api-secret=${env.MOZ_API_SECRET}`,
     `--source-dir=${join(out, 'firefox-mv2')}`,
     `--upload-source-code=${join(out, `phonetix-${version}-sources.zip`)}`,
-    `--artifacts-dir=${join(out, 'signed')}`]);
+    `--artifacts-dir=${join(out, 'signed')}`],
+  { env: { ...process.env, WEB_EXT_API_KEY: env.MOZ_API_KEY, WEB_EXT_API_SECRET: env.MOZ_API_SECRET } });
   const dir = join(out, 'signed');
   signed = (existsSync(dir) ? readdirSync(dir) : [])
     .filter((name) => name.includes(version) && name.endsWith('.xpi'))

@@ -396,10 +396,6 @@ class ChromeHand:
             if t["type"] == "page" and t["targetId"] not in keep:
                 shown.append(t["url"])
                 self.cdp.send("Target.closeTarget", {"targetId": t["targetId"]})
-        # The tab the check works in is in front again, as it is for a reader who closed the
-        # others: left behind them it is hidden, and a hidden page's timers and frames wait.
-        if shown:
-            self.cdp.send("Page.bringToFront", session=self.session)
         return shown
 
 
