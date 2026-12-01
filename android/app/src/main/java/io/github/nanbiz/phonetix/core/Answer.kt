@@ -169,7 +169,7 @@ data class Answer(
             pos = null,
             ipa = if (ipa.isBlank()) emptyList() else listOf(ipa),
             // The sounds of it, from the core: this side has no table of its own.
-            symbols = IpaSymbols.explain(ipa),
+            symbols = IpaSymbols.explain(ipa, source),
             says = emptyList(),
             glosses = emptyList(),
             marks = emptyList(),

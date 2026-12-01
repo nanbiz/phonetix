@@ -35,6 +35,9 @@ export interface IpaSymbol {
   wiki: string;
   diagram: string;
   seeing: string;
+  /** "long" or "short" for a vowel whose length the transcription carries, in a length mark or
+   *  in which vowel it is; empty where nothing says. */
+  length: string;
 }
 
 /** One of the words a spelling is. */

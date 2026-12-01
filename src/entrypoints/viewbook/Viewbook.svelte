@@ -186,7 +186,7 @@
           answer: {
             ...state.answer,
             symbols: state.answer.ipa[0]
-              ? await sendMessage('symbols', { ipa: state.answer.ipa[0] })
+              ? await sendMessage('symbols', { ipa: state.answer.ipa[0], lang: state.answer.source })
               : [],
           },
         }))

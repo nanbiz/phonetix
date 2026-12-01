@@ -33,10 +33,10 @@ pub fn best_of(source: &str, candidates: Vec<String>, margin: usize) -> i32 {
     }
 }
 
-/// A transcription, symbol by symbol, as JSON.
+/// A transcription in a language, symbol by symbol, as JSON.
 #[wasm_bindgen]
-pub fn symbols(ipa: &str) -> String {
-    lexcore::json::symbols_of(&lexcore::symbols::explain(ipa))
+pub fn symbols(ipa: &str, lang: &str) -> String {
+    lexcore::json::symbols_of(&lexcore::symbols::explain_in(ipa, lang))
 }
 
 /// A transcription a voice produced, with its stress marks where a transcription has them.

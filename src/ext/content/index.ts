@@ -1219,7 +1219,7 @@ async function open(anchor: Anchor, word: Asked, tapped = false, held = false): 
       actions.recorded = Boolean(recording);
       // A transcription a person wrote, where the pack had none.
       if (shown.ipa.length === 0 && found.ipa.length > 0) {
-        const symbols = await sendMessage('symbols', { ipa: found.ipa[0] })
+        const symbols = await sendMessage('symbols', { ipa: found.ipa[0], lang: source })
           .catch(() => shown.symbols);
         shown = { ...shown, ipa: [found.ipa[0]], symbols };
       }

@@ -81,7 +81,7 @@ export interface HostProtocol {
    *  by both, which says it more: true for the second. */
   inOther: { data: { words: string[]; mine: string; other: string }; reply: boolean[] };
   /** A transcription, symbol by symbol, for a surface with no answer to read them off. */
-  symbols: { data: { ipa: string }; reply: IpaSymbol[] };
+  symbols: { data: { ipa: string; lang?: string }; reply: IpaSymbol[] };
   /** What Wiktionary says about a word: a transcription a person wrote, and a recording of
    *  a person saying it, neither of which is in a pack. */
   enrich: { data: { word: string; lang: string }; reply: Said | null };

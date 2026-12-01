@@ -168,7 +168,7 @@ export function host(): void {
     }
   });
 
-  onMessage('symbols', async ({ data }) => symbolsOf(data.ipa));
+  onMessage('symbols', async ({ data }) => symbolsOf(data.ipa, data.lang ?? ''));
 
   onMessage('detect', async ({ data }) => detect(data.text));
 
@@ -259,7 +259,7 @@ export function host(): void {
     if (words.length > 0 && each.every(Boolean)) {
       const spoken = each.join(' ');
       answer.ipa = [spoken];
-      answer.symbols = await symbolsOf(spoken).catch(() => []);
+      answer.symbols = await symbolsOf(spoken, data.source).catch(() => []);
     }
     return answer;
   });
@@ -444,7 +444,7 @@ export function host(): void {
       ...answer,
       state: answer.state === 'NoPack' || answer.state === 'None' ? 'IpaOnly' : answer.state,
       ipa: [spoken],
-      symbols: await symbolsOf(spoken).catch(() => []),
+      symbols: await symbolsOf(spoken, data.source).catch(() => []),
       provenance: answer.provenance ?? { kind: 'synthesised' },
       // Named by the accent the voice really speaks, which is not always the one asked for.
       saidIn: spokenIn(data.source, voice, data.accent ?? '') || null,

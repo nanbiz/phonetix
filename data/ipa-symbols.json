@@ -1049,5 +1049,28 @@
     "voiced": "Voice_(phonetics)",
     "voiceless": "Voicelessness",
     "vowel": "Vowel"
+  },
+  "lengths": {
+    "note": "Where a language's transcriptions carry a vowel's length in the vowel itself rather than in a length mark: American English writes /ʃut/ for shoot and /fʊt/ for foot, the u long and the ʊ short with no ː to say so. A vowel a length mark follows is long in every language, and one that glides into another, a diphthong, is neither.",
+    "en": {
+      "long": [
+        "i",
+        "u",
+        "ɑ",
+        "ɔ",
+        "ɜ",
+        "ɝ"
+      ],
+      "short": [
+        "ɪ",
+        "ʊ",
+        "ɛ",
+        "æ",
+        "ʌ",
+        "ɒ",
+        "ə",
+        "ɚ"
+      ]
+    }
   }
 }

@@ -1216,6 +1216,25 @@ pub static DIACRITICS: [(&str, &str); 35] = [
     ("̚", "unreleased"),
 ];
 
+/// For a language whose transcriptions carry a vowel's length in the vowel itself, which
+/// vowels are long and which short: (language, vowel, long).
+pub static LENGTHS: [(&str, &str, bool); 14] = [
+    ("en", "i", true),
+    ("en", "u", true),
+    ("en", "ɑ", true),
+    ("en", "ɔ", true),
+    ("en", "ɜ", true),
+    ("en", "ɝ", true),
+    ("en", "ɪ", false),
+    ("en", "ʊ", false),
+    ("en", "ɛ", false),
+    ("en", "æ", false),
+    ("en", "ʌ", false),
+    ("en", "ɒ", false),
+    ("en", "ə", false),
+    ("en", "ɚ", false),
+];
+
 /// Marks that are their own symbol rather than something hanging off one.
 pub static STANDALONE: [&str; 4] = ["ˈ", "ˌ", "ː", "ˑ"];
 

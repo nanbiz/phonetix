@@ -177,6 +177,17 @@ def main():
             failures.append(f"the button does not turn Phonetix off and on with a press that says so: on {on}, off {off}")
         if opened == "opened" and after[0] != "":
             failures.append(f"the settings popup did not give the button its press back: {after}")
+        # A sound tapped on a card says how long it is where the transcription does, in the
+        # vowel itself in American English: /ʃut/ and /fʊt/ have no length mark between them.
+        for word, vowel, want in (("shoot", "u", "long close back rounded vowel"),
+                                  ("foot", "ʊ", "short near-close back rounded vowel")):
+            named = evaluate(cdp, book, "chrome.runtime.sendMessage({phonetix:'lookUp',data:{word:%s,source:'en',"
+                             "target:'de',accent:'en-US',before:'',drawn:'',line:'',describe:false,quick:true}})"
+                             ".then(r => JSON.stringify((r.ok || r).symbols.filter(x => x.token === %s).map(x => x.name)))"
+                             % (json.dumps(word), json.dumps(vowel)))
+            print(f"  {word}, its {vowel}: {named}")
+            if want not in (named or ""):
+                failures.append(f"the {vowel} of {word} is not named {want!r}: {named}")
         page = attach(f"http://127.0.0.1:{PORT}/")
         cdp.send("Emulation.setDeviceMetricsOverride",
                  {"width": 1124, "height": 640, "deviceScaleFactor": 1, "mobile": False}, session=page)

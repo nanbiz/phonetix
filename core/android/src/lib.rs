@@ -432,13 +432,15 @@ pub extern "system" fn Java_io_github_nanbiz_phonetix_core_Lex_symbols<'a>(
     mut env: JNIEnv<'a>,
     _class: JClass<'a>,
     ipa: JString<'a>,
+    lang: JString<'a>,
 ) -> jni::objects::JString<'a> {
     let empty = env.new_string("[]").expect("a string the vm can hold");
     let Ok(ipa) = env.get_string(&ipa) else {
         return empty;
     };
     let ipa: String = ipa.into();
-    let written = lexcore::json::symbols_of(&lexcore::symbols::explain(&ipa));
+    let lang: String = env.get_string(&lang).map(Into::into).unwrap_or_default();
+    let written = lexcore::json::symbols_of(&lexcore::symbols::explain_in(&ipa, &lang));
     env.new_string(written).unwrap_or(empty)
 }
 

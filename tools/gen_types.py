@@ -711,6 +711,19 @@ def symbols_rust():
         lines.append(f"    ({rust(mark)}, {rust(marks[mark])}),")
     lines += ["];", ""]
 
+    lengths = {lang: rows for lang, rows in table.get("lengths", {}).items() if lang != "note"}
+    lines += [
+        "/// For a language whose transcriptions carry a vowel's length in the vowel itself, which",
+        "/// vowels are long and which short: (language, vowel, long).",
+        f"pub static LENGTHS: [(&str, &str, bool); {sum(len(r['long']) + len(r['short']) for r in lengths.values())}] = [",
+    ]
+    for lang, rows in lengths.items():
+        for vowel in rows["long"]:
+            lines.append(f"    ({rust(lang)}, {rust(vowel)}, true),")
+        for vowel in rows["short"]:
+            lines.append(f"    ({rust(lang)}, {rust(vowel)}, false),")
+    lines += ["];", ""]
+
     standalone = table["standalone"]
     lines += [
         "/// Marks that are their own symbol rather than something hanging off one.",

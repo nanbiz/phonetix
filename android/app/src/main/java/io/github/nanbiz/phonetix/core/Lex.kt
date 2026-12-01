@@ -91,9 +91,10 @@ object Lex {
      *  answer as a machine's. */
     external fun phrase(text: String, said: String, source: String, target: String): String
 
-    /** A transcription, symbol by symbol, as JSON: what each sound is called and where to
-     *  read about it. The table is the core's, so both platforms name a sound the same. */
-    external fun symbols(ipa: String): String
+    /** A transcription in [lang], symbol by symbol, as JSON: what each sound is called, how
+     *  long each vowel is, and where to read about it. The table is the core's, so both
+     *  platforms name a sound the same. */
+    external fun symbols(ipa: String, lang: String): String
 
     /** A transcription as it is shown over a word, given the reader's own settings. The card
      *  always carries the full form. */

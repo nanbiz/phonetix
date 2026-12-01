@@ -341,9 +341,9 @@ export async function readWiktionary(wikitext: string, lang: string): Promise<Sa
 }
 
 /** A transcription, symbol by symbol, for a surface that has no answer to read them off. */
-export async function symbolsOf(ipa: string): Promise<IpaSymbol[]> {
+export async function symbolsOf(ipa: string, lang = ''): Promise<IpaSymbol[]> {
   await coreReady();
-  return JSON.parse(sounds(ipa)) as IpaSymbol[];
+  return JSON.parse(sounds(ipa, lang)) as IpaSymbol[];
 }
 
 /** What a voice said of each word, with the stress marks where a transcription has them. */

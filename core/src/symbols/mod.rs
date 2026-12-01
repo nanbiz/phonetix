@@ -29,6 +29,10 @@ pub struct Symbol {
     pub wiki: String,
     pub diagram: String,
     pub seeing: String,
+    /// "long" or "short" for a vowel whose length the transcription carries, in a length mark
+    /// after it or, in a language that writes none, in which vowel it is; empty where nothing
+    /// says, and for every other symbol.
+    pub length: String,
 }
 
 impl Symbol {
@@ -42,6 +46,7 @@ impl Symbol {
             wiki: row.wiki.to_string(),
             diagram: row.diagram.to_string(),
             seeing: row.seeing.to_string(),
+            length: String::new(),
         }
     }
 }
@@ -180,6 +185,52 @@ pub fn explain(ipa: &str) -> Vec<Symbol> {
         .collect()
 }
 
+/// Every symbol of a transcription in [lang], with how long each of its vowels is.
+///
+/// A length mark after a vowel says it is long, in any language. Where none follows, some
+/// languages say it in the vowel instead: American English writes /ʃut/ for shoot and /fʊt/
+/// for foot, the first long and the second short, and a reader shown both with no mark had no
+/// way to tell. A vowel that glides into another is part of a diphthong, whose length is the
+/// pair's, and is left unsaid.
+pub fn explain_in(ipa: &str, lang: &str) -> Vec<Symbol> {
+    with_lengths(explain(ipa), lang)
+}
+
+/// [symbols], a transcription in [lang] already explained, with how long each vowel is: see
+/// [explain_in].
+pub fn with_lengths(mut symbols: Vec<Symbol>, lang: &str) -> Vec<Symbol> {
+    let lang = lang.split(['-', '_']).next().unwrap_or("");
+    let vowel = |symbol: Option<&Symbol>| symbol.is_some_and(|it| it.kind == "vowel");
+    for at in 0..symbols.len() {
+        if symbols[at].kind != "vowel" {
+            continue;
+        }
+        let next = symbols.get(at + 1);
+        let length = if next.is_some_and(|it| it.token == "ː") {
+            "long"
+        } else if vowel(next) || (at > 0 && vowel(symbols.get(at - 1))) {
+            ""
+        } else {
+            let base: String = symbols[at]
+                .token
+                .chars()
+                .filter(|c| !combining(*c) && !modifier(*c))
+                .collect();
+            table::LENGTHS
+                .iter()
+                .find(|(of, sound, _)| *of == lang && *sound == base)
+                .map_or("", |(_, _, long)| if *long { "long" } else { "short" })
+        };
+        symbols[at].length = length.to_string();
+        // And in its name, as the alphabet's own descriptions put it, "long close back rounded
+        // vowel": the name is what a card shows of a sound.
+        if !length.is_empty() && !symbols[at].name.is_empty() {
+            symbols[at].name = format!("{length} {}", symbols[at].name);
+        }
+    }
+    symbols
+}
+
 /// Two sounds a tie holds together, where the table names each but not the pair: a diphthong
 /// written "a͡ʊ" is the one sound gliding into the other.
 fn joined(token: &str) -> Option<Symbol> {
@@ -205,6 +256,7 @@ fn joined(token: &str) -> Option<Symbol> {
         wiki: String::new(),
         diagram: String::new(),
         seeing: String::new(),
+        length: String::new(),
     })
 }
 
@@ -228,6 +280,7 @@ fn unknown(token: &str) -> Symbol {
         wiki: String::new(),
         diagram: String::new(),
         seeing: String::new(),
+        length: String::new(),
     }
 }
 
@@ -535,6 +588,31 @@ mod tests {
         ] {
             assert_eq!(stress_at_syllable(voice), written);
         }
+    }
+
+    #[test]
+    fn a_vowel_says_how_long_it_is_where_the_transcription_does() {
+        let lengths = |ipa: &str, lang: &str| -> Vec<(String, String)> {
+            explain_in(ipa, lang)
+                .into_iter()
+                .filter(|it| it.kind == "vowel")
+                .map(|it| (it.token, it.length))
+                .collect()
+        };
+        let pair = |token: &str, length: &str| (token.to_string(), length.to_string());
+        // American English writes no length mark: the vowel says it.
+        assert_eq!(lengths("ʃut", "en"), vec![pair("u", "long")]);
+        assert_eq!(lengths("fʊt", "en-US"), vec![pair("ʊ", "short")]);
+        // A mark says it in every language, the mark's own.
+        assert_eq!(lengths("ʃuːt", "en"), vec![pair("u", "long")]);
+        assert_eq!(lengths("ˈʃtaːt", "de"), vec![pair("a", "long")]);
+        // A language with no table says nothing it does not know.
+        assert_eq!(lengths("ˈkasa", "es"), vec![pair("a", ""), pair("a", "")]);
+        // A diphthong's halves are the pair, not two vowels.
+        assert_eq!(lengths("ɡoʊ", "en"), vec![pair("o", ""), pair("ʊ", "")]);
+        // Said in its name, which is what a card shows.
+        assert_eq!(explain_in("ʃut", "en")[1].name, "long close back rounded vowel");
+        assert_eq!(explain_in("fʊt", "en")[1].name, "short near-close back rounded vowel");
     }
 
     #[test]

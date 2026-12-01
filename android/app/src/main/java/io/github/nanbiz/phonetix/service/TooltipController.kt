@@ -771,7 +771,7 @@ class TooltipController(
         if (answer.ipa.isNotEmpty()) return answer
         val spoken = voiced(box.word, answer.source.ifEmpty { source })
         if (spoken.isBlank()) return answer
-        return answer.copy(ipa = listOf(spoken), symbols = IpaSymbols.explain(spoken))
+        return answer.copy(ipa = listOf(spoken), symbols = IpaSymbols.explain(spoken, answer.source.ifEmpty { source }))
     }
 
     private fun build(box: WordBox, answer: Answer): View? {

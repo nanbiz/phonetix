@@ -30,7 +30,9 @@ pub fn card(answer: &Answer, lead: Option<&str>) -> String {
         maybe(&answer.pos),
         maybe(&answer.form),
         strings(&answer.ipa),
-        symbols_of(&answer.symbols),
+        // Each vowel's length is said in the language the word is in, which is known only
+        // here, wherever in the core the transcription was explained.
+        symbols_of(&crate::symbols::with_lengths(answer.symbols.clone(), &answer.source.0)),
         // The dictionary's narrow transcription, sound by sound, for a reader who asked for
         // narrow ones.
         maybe(&answer.narrow),
@@ -38,7 +40,7 @@ pub fn card(answer: &Answer, lead: Option<&str>) -> String {
             &answer
                 .narrow
                 .as_deref()
-                .map(crate::symbols::explain)
+                .map(|narrow| crate::symbols::explain_in(narrow, &answer.source.0))
                 .unwrap_or_default()
         ),
         strings(&answer.says),
@@ -234,7 +236,7 @@ pub fn symbols_of(items: &[crate::symbols::Symbol]) -> String {
         .map(|symbol| {
             format!(
                 "{{\"token\":{},\"name\":{},\"kind\":{},\"example\":{},\"audio\":{},\
-\"wiki\":{},\"diagram\":{},\"seeing\":{}}}",
+\"wiki\":{},\"diagram\":{},\"seeing\":{},\"length\":{}}}",
                 quoted(&symbol.token),
                 quoted(&symbol.name),
                 quoted(&symbol.kind),
@@ -243,6 +245,7 @@ pub fn symbols_of(items: &[crate::symbols::Symbol]) -> String {
                 quoted(&symbol.wiki),
                 quoted(&symbol.diagram),
                 quoted(&symbol.seeing),
+                quoted(&symbol.length),
             )
         })
         .collect();

@@ -35,10 +35,10 @@ fun wikimediaThumbUrl(file: String, width: Int): String = wikimediaFileUrl(file)
  */
 object IpaSymbols {
 
-    /** The symbols of a transcription, each with what is known about that sound. */
-    fun explain(ipa: String): List<SymbolInfo> {
+    /** The symbols of a transcription in [lang], each with what is known about that sound. */
+    fun explain(ipa: String, lang: String = ""): List<SymbolInfo> {
         if (ipa.isBlank()) return emptyList()
-        val array = JSONArray(Lex.symbols(ipa))
+        val array = JSONArray(Lex.symbols(ipa, lang))
         return (0 until array.length()).mapNotNull { at ->
             array.optJSONObject(at)?.let { row ->
                 fun text(name: String): String? = row.optString(name).ifEmpty { null }
