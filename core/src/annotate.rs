@@ -58,6 +58,7 @@ pub fn annotate<D: AsRef<[u8]>>(
             .filter(|word| word.text.chars().next().is_some_and(char::is_uppercase))
             .count();
         let heading = capitalised * 2 >= found.len();
+        let found_alone = found.len() == 1;
         for word in found {
             let spelling = word.text;
             let key = spelling.to_lowercase();
@@ -127,6 +128,12 @@ pub fn annotate<D: AsRef<[u8]>>(
                 && (asked_about
                     || every
                     || !crate::resolve::holds_together(&answer, &reading, &lang));
+            // A word alone on its line that no dictionary has is a name someone gave
+            // themselves or a thing: a username under a post, a repository, a tag. Guessed
+            // aloud it is a word of nobody's language ("montenegrohugo" said as English).
+            let a_handle = found_alone
+                && matches!(answer.state, AnswerState::Guess | AnswerState::None);
+            let inline = inline && (asked_about || !a_handle);
             // Only what is drawn is looked up further: a word nothing will draw costs the
             // reader nothing to leave unanswered, and a page is thousands of words.
             // An English definition is not a translation. Read into another language, an

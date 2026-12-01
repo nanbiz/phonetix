@@ -4734,3 +4734,53 @@ fn a_word_of_another_kind_brings_no_forms_into_the_line() {
     let answer = read_in_context("a", None, &lang("es"), &lang("de"), &open);
     assert_ne!(answer.says, vec!["das".to_string()], "{answer:?}");
 }
+
+/// A word alone on its line that no dictionary holds is a name: a username under a post, a
+/// repository. Guessed aloud it is nobody's word, so it is left as written, while the same
+/// word inside a sentence and a known word alone are still drawn.
+#[test]
+fn a_word_alone_that_no_dictionary_holds_is_left_as_written() {
+    use lexcore::annotate::annotate;
+    use lexcore::answer::{AnnotateOptions, InlineMode, TextRun};
+
+    let source = Pack::open(spanish()).expect("the Spanish pack opens");
+    let open = Open {
+        source: Some(&source),
+        ..Open::default()
+    };
+    let drawn = |text: &str, word: &str, seen: Vec<String>| {
+        let (tokens, _) = annotate(
+            &[TextRun {
+                id: 1,
+                text: text.to_string(),
+                lang_hint: None,
+            }],
+            &lang("es"),
+            &lang("es"),
+            &open,
+            &AnnotateOptions {
+                mode: InlineMode::Sound,
+                density: 1,
+                narrow: false,
+                accent: None,
+                seen,
+                counts: Default::default(),
+                seed: 0,
+                accents: Default::default(),
+            },
+        );
+        tokens
+            .iter()
+            .find(|token| token.spelling == word)
+            .expect("the word is a token")
+            .inline
+    };
+    assert!(!drawn("montenegrohugo", "montenegrohugo", Vec::new()));
+    assert!(drawn("perro", "perro", Vec::new()));
+    assert!(drawn("el montenegrohugo corre", "montenegrohugo", Vec::new()));
+    assert!(drawn(
+        "montenegrohugo",
+        "montenegrohugo",
+        vec!["montenegrohugo".to_string()]
+    ));
+}
