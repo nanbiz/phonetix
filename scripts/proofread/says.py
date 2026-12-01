@@ -27,10 +27,10 @@ from harness import PipeCDP, OFFLINE
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 CORE = os.path.join(ROOT, "core")
-WORK = os.environ.get("PHONETIX_WORK", "/tmp/phonetix-says")
-MODELS = os.environ.get("PHONETIX_MODELS", "/tmp/phonetix-models")
+WORK = os.environ.get("PHONETIX_WORK", os.path.expanduser("~/.cache/phonetix/says"))
+MODELS = os.environ.get("PHONETIX_MODELS", os.path.expanduser("~/.cache/phonetix/models"))
 PORT = int(os.environ.get("PHONETIX_PACK_PORT", "8933"))
-SHOTS = os.environ.get("PHONETIX_SHOTS", "/tmp/phonetix-says")
+SHOTS = os.environ.get("PHONETIX_SHOTS", os.path.expanduser("~/.cache/phonetix/says"))
 # A page for the panel to open over, in the reader's own language.
 PAGE = (
     b"<!doctype html><html lang=en><meta charset=utf-8><title>Say</title>"

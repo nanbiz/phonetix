@@ -44,7 +44,7 @@ CACHE = os.path.join(ROOT, ".cache")
 MODELS = os.path.join(CACHE, "whisper")
 SPEECH = os.path.join(CACHE, "speech")
 MODEL_PORT = int(os.environ.get("PHONETIX_SPEECH_PORT", "8941"))
-SHOTS = os.environ.get("PHONETIX_SHOTS", "/tmp/phonetix-speak")
+SHOTS = os.environ.get("PHONETIX_SHOTS", os.path.expanduser("~/.cache/phonetix/speak"))
 
 # Sentences people said, and what they said, one in the language being learned and one in the
 # reader's own: Tatoeba's recordings, by native speakers, kept in .cache and never in the

@@ -41,7 +41,8 @@ def hold(dev, target):
         lines += ["UserWait(500)",
                   f"DispatchPointer(0,0,2,{int(aim[0])},{int(aim[1])},1,1,0,1,1,0,0)"]
     lines.append(f"DispatchPointer(0,0,1,{int(aim[0])},{int(aim[1])},1,1,0,1,1,0,0)")
-    local = "/tmp/phonetix-youtube.monkey"
+    local = os.path.expanduser("~/.cache/phonetix/youtube.monkey")
+    os.makedirs(os.path.dirname(local), exist_ok=True)
     with open(local, "w") as f:
         f.write("\n".join(lines) + "\n")
     adb("push", local, "/data/local/tmp/phonetix-youtube.monkey")

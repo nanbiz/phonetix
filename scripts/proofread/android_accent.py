@@ -26,7 +26,7 @@ from android_harness import Device, adb, shell, card_while_held
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 CORE = os.path.join(ROOT, "core")
-WORK = os.environ.get("PHONETIX_WORK", "/tmp/phonetix-accent")
+WORK = os.environ.get("PHONETIX_WORK", os.path.expanduser("~/.cache/phonetix/accent"))
 PORT = int(os.environ.get("PHONETIX_PACK_PORT", "8926"))
 
 # The word the accent changes, and how each says it. Rioplatense is the one accent of the

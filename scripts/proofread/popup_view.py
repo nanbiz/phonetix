@@ -31,7 +31,7 @@ from harness import PipeCDP, OFFLINE
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-SHOTS = os.environ.get("PHONETIX_SHOTS", "/tmp/phonetix-popup")
+SHOTS = os.environ.get("PHONETIX_SHOTS", os.path.expanduser("~/.cache/phonetix/popup"))
 PORT = int(os.environ.get("PHONETIX_POPUP_PORT", "8933"))
 PACK_BYTES = 1_000_000
 

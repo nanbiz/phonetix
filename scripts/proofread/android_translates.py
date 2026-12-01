@@ -24,7 +24,7 @@ from android_harness import SERIAL, Device, adb, shell, card_while_held
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 CORE = os.path.join(ROOT, "core")
-WORK = os.environ.get("PHONETIX_WORK", "/tmp/phonetix-translates")
+WORK = os.environ.get("PHONETIX_WORK", os.path.expanduser("~/.cache/phonetix/translates"))
 PORT = int(os.environ.get("PHONETIX_PACK_PORT", "8925"))
 
 SENTENCE = "El perro corre por el camino y descansa en el banco del parque."

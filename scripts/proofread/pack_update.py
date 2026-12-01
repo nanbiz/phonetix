@@ -26,7 +26,7 @@ from harness import PipeCDP  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 CORE = os.path.join(ROOT, "core")
-WORK = os.environ.get("PHONETIX_WORK", "/tmp/phonetix-pack-update")
+WORK = os.environ.get("PHONETIX_WORK", os.path.expanduser("~/.cache/phonetix/pack-update"))
 PORT = int(os.environ.get("PHONETIX_UPDATE_PORT", "8936"))
 FIXTURE = os.path.join(CORE, "packbuild", "fixtures", "es.jsonl")
 # A word the first pack does not have and the second does.

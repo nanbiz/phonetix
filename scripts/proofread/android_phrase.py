@@ -26,8 +26,8 @@ from android_harness import Device, adb, finger_for, shell
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 CORE = os.path.join(ROOT, "core")
-WORK = os.environ.get("PHONETIX_WORK", "/tmp/phonetix-phrase")
-MODELS = os.environ.get("PHONETIX_MODELS", "/tmp/phonetix-models")
+WORK = os.environ.get("PHONETIX_WORK", os.path.expanduser("~/.cache/phonetix/phrase"))
+MODELS = os.environ.get("PHONETIX_MODELS", os.path.expanduser("~/.cache/phonetix/models"))
 PORT = int(os.environ.get("PHONETIX_PACK_PORT", "8932"))
 
 BASE = "https://storage.googleapis.com/bergamot-models-sandbox/0.3.3/esen"
@@ -185,7 +185,7 @@ def main():
     time.sleep(8)
     log = swept_log + dev.log()
 
-    shot = dev.screenshot(os.environ.get("PHONETIX_SHOTS", "/tmp/phonetix-phrase-shots"))
+    shot = dev.screenshot(os.environ.get("PHONETIX_SHOTS", os.path.expanduser("~/.cache/phonetix/phrase-shots")))
     print(f"  screenshot: {shot}")
 
     swept = re.findall(r"LENSAT [\d.,]+ -> (\S+)", log)

@@ -32,7 +32,7 @@ from harness import PipeCDP
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 CORE = os.path.join(ROOT, "core")
-WORK = os.environ.get("PHONETIX_WORK", "/tmp/phonetix-slow-pack")
+WORK = os.environ.get("PHONETIX_WORK", os.path.expanduser("~/.cache/phonetix/slow-pack"))
 PORT = int(os.environ.get("PHONETIX_PACK_PORT", "0"))
 
 # How long the pack takes to arrive, and how long the worker is then left alone: well past the

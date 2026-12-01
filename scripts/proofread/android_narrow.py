@@ -21,7 +21,8 @@ from android_harness import Device, adb, card_while_held, shell  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-PACK = "/tmp/phonetix-narrow-de.pack"
+PACK = os.path.expanduser("~/.cache/phonetix/narrow-de.pack")
+os.makedirs(os.path.dirname(PACK), exist_ok=True)
 
 WANTED = {0: "/ˈtɛpɪç/", 1: "[ˈtʰɛ.pʰɪç]"}
 

@@ -37,7 +37,7 @@ import says  # noqa: E402  the packs, the models and the server, shared with the
 from harness import EXT, OFFLINE, PipeCDP, QuietAudio  # noqa: E402
 from on_firefox import ADDON_ID, UUID, Marionette, newest_zip  # noqa: E402
 
-SHOTS = os.environ.get("PHONETIX_SHOTS", "/tmp/phonetix-panel")
+SHOTS = os.environ.get("PHONETIX_SHOTS", os.path.expanduser("~/.cache/phonetix/panel"))
 PORT = says.PORT
 BASE = f"http://127.0.0.1:{PORT}"
 

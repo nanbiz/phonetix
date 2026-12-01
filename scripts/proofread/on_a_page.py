@@ -24,7 +24,7 @@ from harness import PipeCDP, OFFLINE
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 CORE = os.path.join(ROOT, "core")
-WORK = os.environ.get("PHONETIX_WORK", "/tmp/phonetix-on-a-page")
+WORK = os.environ.get("PHONETIX_WORK", os.path.expanduser("~/.cache/phonetix/on-a-page"))
 PORT = int(os.environ.get("PHONETIX_PAGE_PORT", "8924"))
 
 SENTENCE = "El perro corre por el camino y descansa en el banco de la calle."

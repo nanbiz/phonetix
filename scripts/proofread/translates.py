@@ -30,8 +30,8 @@ from harness import PipeCDP, OFFLINE
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 CORE = os.path.join(ROOT, "core")
-WORK = os.environ.get("PHONETIX_WORK", "/tmp/phonetix-translates")
-MODELS = os.environ.get("PHONETIX_MODELS", "/tmp/phonetix-models")
+WORK = os.environ.get("PHONETIX_WORK", os.path.expanduser("~/.cache/phonetix/translates"))
+MODELS = os.environ.get("PHONETIX_MODELS", os.path.expanduser("~/.cache/phonetix/models"))
 PORT = int(os.environ.get("PHONETIX_PACK_PORT", "8927"))
 
 # What the model has to be, and where it is published. Fetched rather than committed: it is

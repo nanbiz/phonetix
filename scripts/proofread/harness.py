@@ -16,6 +16,18 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 EXT = os.path.join(ROOT, ".output", "chrome-mv3")
 OUT = os.path.join(ROOT, "scripts", "proofread", "out")
 
+# Every check's throwaway profiles and servers live on disk under the repository, not in /tmp,
+# which on these machines is memory: a browser profile is hundreds of megabytes, and a check
+# killed before its own cleanup ran left it there until the memory was full. What a killed run
+# left is cleared by the next one, once it is a day old and so no longer any running check's.
+SCRATCH = os.path.join(ROOT, ".cache", "scratch")
+os.makedirs(SCRATCH, exist_ok=True)
+for _left in os.listdir(SCRATCH):
+    _path = os.path.join(SCRATCH, _left)
+    if time.time() - os.path.getmtime(_path) > 86400:
+        shutil.rmtree(_path, ignore_errors=True)
+tempfile.tempdir = SCRATCH
+
 EXTRACT_JS = r"""
 (() => {
   const spans = Array.from(document.querySelectorAll('.phonetix')).map(s => ({

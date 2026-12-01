@@ -26,7 +26,7 @@ from harness import PipeCDP
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 CORE = os.path.join(ROOT, "core")
-WORK = os.environ.get("PHONETIX_WORK", "/tmp/phonetix-lex-extension")
+WORK = os.environ.get("PHONETIX_WORK", os.path.expanduser("~/.cache/phonetix/lex-extension"))
 PORT = int(os.environ.get("PHONETIX_PACK_PORT", "8923"))
 
 # The same words the two-platform check uses, so a disagreement here is a disagreement about

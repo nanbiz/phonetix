@@ -24,7 +24,7 @@ from android_harness import SERIAL, Device, adb, shell
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 CORE = os.path.join(ROOT, "core")
-WORK = os.environ.get("PHONETIX_WORK", "/tmp/phonetix-both")
+WORK = os.environ.get("PHONETIX_WORK", os.path.expanduser("~/.cache/phonetix/both"))
 # Where the app can actually read a file, which is not the shared storage.
 ON_DEVICE = "/data/user/0/io.github.nanbiz.phonetix/files"
 

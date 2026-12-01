@@ -29,7 +29,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import PipeCDP
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.environ.get("PHONETIX_EVERY", "/tmp/phonetix-every-word")
+OUT = os.environ.get("PHONETIX_EVERY", os.path.expanduser("~/.cache/phonetix/every-word"))
 PORT = int(os.environ.get("PHONETIX_EVERY_PORT", "8931"))
 PAGES_DIR = os.path.join(HERE, "pages")
 # Packs to serve as the reader's own host, where they are not published yet: a directory of
