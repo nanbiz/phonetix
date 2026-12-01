@@ -131,8 +131,8 @@ pub fn annotate<D: AsRef<[u8]>>(
             // A word alone on its line that no dictionary has is a name someone gave
             // themselves or a thing: a username under a post, a repository, a tag. Guessed
             // aloud it is a word of nobody's language ("montenegrohugo" said as English).
-            let a_handle = found_alone
-                && matches!(answer.state, AnswerState::Guess | AnswerState::None);
+            let a_handle =
+                found_alone && matches!(answer.state, AnswerState::Guess | AnswerState::None);
             let inline = inline && (asked_about || !a_handle);
             // Only what is drawn is looked up further: a word nothing will draw costs the
             // reader nothing to leave unanswered, and a page is thousands of words.
@@ -437,6 +437,103 @@ pub fn complete<D: AsRef<[u8]>>(
                 token.provenance = Some(Provenance::Synthesised);
             }
         }
+    }
+    let sentences: HashMap<usize, &str> = results
+        .iter()
+        .filter_map(|result| Some((result.token_index as usize, result.sentence.as_deref()?)))
+        .collect();
+    if !sentences.is_empty() {
+        said_as_one(tokens, &sentences, options, target, open);
+    }
+}
+
+/// Two neighbours drawn as the same word of the translated line are one thing the line says
+/// with it: "orange trees" is "naranjos", and drawn word by word it was "naranjos naranjo",
+/// the second reached through naranjo's own gloss, "orange tree". The first is drawn over both
+/// and the second is left to it. The same word twice ("very very") is two words, not one.
+fn said_as_one<D: AsRef<[u8]>>(
+    tokens: &mut [Token],
+    sentences: &HashMap<usize, &str>,
+    options: &AnnotateOptions,
+    target: &Lang,
+    open: &Open<D>,
+) {
+    let into = open.target;
+    let base = |gloss: &str| {
+        let word = gloss.to_lowercase();
+        into.and_then(|pack| {
+            pack.lookup(&word)
+                .first()
+                .map(|entry| entry.lemma.to_lowercase())
+                .or_else(|| crate::expression::lemma_of(pack, &word))
+        })
+        .unwrap_or(word)
+    };
+    for at in 1..tokens.len() {
+        let (head, tail) = tokens.split_at_mut(at);
+        let (first, second) = (&mut head[at - 1], &mut tail[0]);
+        if first.run_id != second.run_id
+            || !first.inline
+            || !second.inline
+            || first.spelling.to_lowercase() == second.spelling.to_lowercase()
+            || !(sentences.contains_key(&(at - 1)) || sentences.contains_key(&at))
+        {
+            continue;
+        }
+        let (Some(one), Some(two)) = (first.gloss.clone(), second.gloss.clone()) else {
+            continue;
+        };
+        if one.contains(' ') || two.contains(' ') || base(&one) != base(&two) {
+            continue;
+        }
+        // And only where that word means both: naranjo is "orange tree". Two words drawn as
+        // one by two mistakes ("fruit trees" both read as Garten, the garden they are in) are
+        // left as they are.
+        let means_both = into.is_some_and(|pack| {
+            pack.lookup(&one.to_lowercase()).iter().any(|entry| {
+                entry.senses.iter().any(|sense| {
+                    let said: Vec<String> = sense
+                        .gloss
+                        .split(|c: char| !c.is_alphanumeric())
+                        .filter(|word| word.chars().count() >= 3)
+                        .map(str::to_lowercase)
+                        .collect();
+                    let has = |page: &str| {
+                        let page = page.to_lowercase();
+                        said.iter()
+                            .any(|word| page.starts_with(word.as_str()) || word.starts_with(&page))
+                    };
+                    has(&first.spelling) && has(&second.spelling)
+                })
+            })
+        });
+        if !means_both {
+            continue;
+        }
+        // Drawn as the line writes it: the drawn words may be the lemma, naranjo, where the
+        // line has naranjos.
+        let wanted = base(&one);
+        let written = [at - 1, at]
+            .iter()
+            .filter_map(|index| sentences.get(index))
+            .flat_map(|line| line.split(|c: char| !c.is_alphanumeric()))
+            .find(|word| !word.is_empty() && base(word) == wanted)
+            .map(str::to_string);
+        if let Some(written) = written {
+            let written = if one.chars().next().is_some_and(char::is_uppercase) {
+                written
+            } else {
+                written.to_lowercase()
+            };
+            if written != one && first.gloss_ipa.is_some() {
+                first.gloss_ipa = said_in(&written, target, open)
+                    .map(|ipa| crate::symbols::display(&ipa, options.narrow));
+            }
+            first.gloss = Some(written);
+        }
+        first.spelling = format!("{} {}", first.spelling, second.spelling);
+        first.end = second.end;
+        second.inline = false;
     }
 }
 

@@ -4777,10 +4777,112 @@ fn a_word_alone_that_no_dictionary_holds_is_left_as_written() {
     };
     assert!(!drawn("montenegrohugo", "montenegrohugo", Vec::new()));
     assert!(drawn("perro", "perro", Vec::new()));
-    assert!(drawn("el montenegrohugo corre", "montenegrohugo", Vec::new()));
+    assert!(drawn(
+        "el montenegrohugo corre",
+        "montenegrohugo",
+        Vec::new()
+    ));
     assert!(drawn(
         "montenegrohugo",
         "montenegrohugo",
         vec!["montenegrohugo".to_string()]
     ));
+}
+
+/// Two words the translated line says with one word are drawn as that word once: "orange
+/// trees" is "naranjos", where word by word it was "naranjos naranjo". Two words that came out
+/// the same by mistake stay two.
+#[test]
+fn two_words_the_line_says_with_one_are_drawn_once() {
+    use lexcore::annotate::{annotate, complete};
+    use lexcore::answer::{AnnotateOptions, EngineResult, InlineMode, Need, TextRun};
+
+    let mut from = Builder::new("en", Kind::Lex, 0);
+    from.add(
+        word("orange", "noun", "ˈɒɹɪndʒ", &["orange tree", "the fruit"]),
+        &[] as &[&str],
+    )
+    .unwrap();
+    from.add(
+        word("tree", "noun", "tɹiː", &["a woody plant", "orange tree"]),
+        &["trees"],
+    )
+    .unwrap();
+    from.add(
+        word("garden", "noun", "ˈɡɑːdn̩", &["a garden"]),
+        &[] as &[&str],
+    )
+    .unwrap();
+    let mut into = Builder::new("es", Kind::Lex, 0);
+    into.add(
+        word("naranjo", "noun", "naˈɾanxo", &["orange tree"]),
+        &["naranjos"],
+    )
+    .unwrap();
+    into.add(
+        word("jardín", "noun", "xaɾˈdin", &["garden"]),
+        &[] as &[&str],
+    )
+    .unwrap();
+    let from = Pack::open(from.finish().unwrap()).unwrap();
+    let into = Pack::open(into.finish().unwrap()).unwrap();
+    let open = Open {
+        source: Some(&from),
+        target: Some(&into),
+        ..Open::default()
+    };
+    let options = AnnotateOptions {
+        mode: InlineMode::Meaning,
+        density: 1,
+        narrow: false,
+        accent: None,
+        seen: Vec::new(),
+        counts: Default::default(),
+        seed: 0,
+        accents: Default::default(),
+    };
+    let drawn = |text: &str, said: &str| {
+        let (mut tokens, misses) = annotate(
+            &[TextRun {
+                id: 1,
+                text: text.to_string(),
+                lang_hint: None,
+            }],
+            &lang("en"),
+            &lang("es"),
+            &open,
+            &options,
+        );
+        let results: Vec<EngineResult> = (0..tokens.len() as u32)
+            .filter(|at| {
+                misses.iter().any(|miss| {
+                    miss.token_index == *at && matches!(miss.need, Need::Sentence | Need::Sense)
+                }) || true
+            })
+            .map(|token_index| EngineResult {
+                token_index,
+                gloss: None,
+                ipa: None,
+                sentence: Some(said.to_string()),
+                engine: "test".to_string(),
+            })
+            .collect();
+        complete(&mut tokens, &results, &options, &lang("es"), &open);
+        tokens
+            .iter()
+            .filter(|token| token.inline)
+            .map(|token| {
+                (
+                    token.spelling.clone(),
+                    token.gloss.clone().unwrap_or_default(),
+                )
+            })
+            .collect::<Vec<_>>()
+    };
+    let got = drawn("orange trees", "naranjos");
+    assert_eq!(
+        got,
+        vec![("orange trees".to_string(), "naranjos".to_string())],
+        "{got:?}"
+    );
 }
