@@ -916,8 +916,8 @@ const TRAIL_KEPT = 40;
  */
 function trace(entry: Record<string, unknown>): void {
   void (async () => {
-    const { trail = [] } = (await browser.storage.local.get('trail')) as { trail?: unknown[] };
-    const kept = [...trail, { at: new Date().toISOString(), host: location.hostname, ...entry }];
+    const { trail } = await browser.storage.local.get('trail');
+    const kept = [...(Array.isArray(trail) ? trail : []), { at: new Date().toISOString(), host: location.hostname, ...entry }];
     await browser.storage.local.set({ trail: kept.slice(-TRAIL_KEPT) });
   })().catch(() => undefined);
 }

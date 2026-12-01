@@ -66,10 +66,9 @@ export function reachOpenPages(): void {
     void (async () => {
       const files = browser.runtime.getManifest().content_scripts?.flatMap((script) => script.js ?? []) ?? [];
       const tabs = await browser.tabs.query({ url: ['http://*/*', 'https://*/*', 'file:///*'] });
-      await Promise.all(tabs.map((tab) =>
-        tab.id === undefined
-          ? null
-          : browser.scripting.executeScript({ target: { tabId: tab.id }, files: files as never[] }).catch(() => null)));
+      const ids = tabs.flatMap((tab) => (tab.id === undefined ? [] : [tab.id]));
+      await Promise.all(ids.map((tabId) =>
+        browser.scripting.executeScript({ target: { tabId }, files: files as never[] }).catch(() => null)));
     })();
   });
 }

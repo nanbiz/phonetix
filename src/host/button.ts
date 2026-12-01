@@ -14,7 +14,7 @@ const SETTINGS = 'open-settings';
 
 /** The button, by its Manifest V3 name or by Firefox's Manifest V2 one. */
 function button(): typeof browser.action {
-  return (browser.action ?? browser.browserAction) as typeof browser.action;
+  return (browser.action ?? browser.browserAction);
 }
 
 /** Where on the button's own menu an entry goes, in this browser's manifest version. */
@@ -72,7 +72,7 @@ async function shown(settings: Settings): Promise<void> {
     return;
   }
   const grey = await greyIcons().catch(() => null);
-  if (grey) await at.setIcon({ imageData: grey as never });
+  if (grey) await at.setIcon({ imageData: grey });
 }
 
 /** The icons the manifest names, by size. */
