@@ -421,7 +421,7 @@ export function host(): void {
       alone &&
       looked.pos !== 'expression' &&
       data.source !== data.target &&
-      (!(drawn && saysIn(looked.says, drawn)) || same(looked.says, alone.says))
+      (!(drawn && (await saysIn(looked.says, drawn, data.target))) || same(looked.says, alone.says))
     ) {
       span = null;
       word = data.word;
@@ -605,16 +605,44 @@ async function described(answer: Answer, every: boolean, quick: boolean): Promis
   return out;
 }
 
-/** Whether a translated line holds the first of [says], as its words or the start of them:
- *  "Arm" in "unter dem Arm", "Arme" for "Arm". */
-function saysIn(says: string[], line: string): boolean {
-  const first = says[0]?.toLowerCase();
-  if (!first) return false;
-  const words = line.toLowerCase().split(/[^\p{L}\p{N}]+/u);
-  const stem = first.slice(0, Math.max(4, first.length - 2));
-  return first
-    .split(/\s+/)
-    .every((part) => words.some((it) => it === part || (part.length >= 5 && it.startsWith(stem))));
+/** Whether a translated line says one of the meanings in [says], as its words or the start of
+ *  them - "Arm" in "unter dem Arm", "Arme" for "Arm" - or as forms of them: any of them, since
+ *  "a través de" is "across" first and "through" in "He looked through the window". */
+async function saysIn(says: string[], line: string, lang: string): Promise<boolean> {
+  const meanings = says.flatMap((said) => said.split(/[,;/]/)).map((it) => it.trim()).filter(Boolean);
+  const words = line.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  // What each of the line's words is a form of, looked up once and only where a meaning is not
+  // in the line as written.
+  let lemmas: Promise<Set<string>> | null = null;
+  const formsOf = () => (lemmas ??= (async () => {
+    const found = new Set<string>();
+    for (const word of words) {
+      const it = await lookUp(word, lang, lang).catch(() => null);
+      if (it?.lemma) found.add(it.lemma.toLowerCase());
+    }
+    return found;
+  })());
+  for (const meaning of meanings) {
+    if (await saysOne(meaning, words, formsOf)) return true;
+  }
+  return false;
+}
+
+/** Whether a translated line, as its [words], says one meaning: see [saysIn]. */
+async function saysOne(meaning: string, words: string[], formsOf: () => Promise<Set<string>>): Promise<boolean> {
+  const first = meaning.toLowerCase();
+  // Each word of the answer by its own stem: one cut from the whole answer, "tener raz", was
+  // the start of no word, and no answer of two words was ever found in its line.
+  const said = (part: string) => {
+    const stem = part.slice(0, Math.max(4, part.length - 2));
+    return words.some((it) => it === part || (part.length >= 5 && it.startsWith(stem)));
+  };
+  const missing = first.split(/\s+/).filter((part) => !said(part));
+  if (missing.length === 0) return true;
+  // And a word the line has in another form, which the line's own dictionary says is a form of
+  // it: "tener razón" is said in "Tienes razón", whose "tienes" is the dictionary's "tener".
+  const lemmas = await formsOf();
+  return missing.every((part) => lemmas.has(part));
 }
 
 /** When each pack of a language's words in another was last found missing. */
