@@ -21,14 +21,21 @@ cd "$(dirname "$0")/.."
 what="${1:-all}"
 failed=()
 
+# A check that hangs fails after STEP_LIMIT (forty minutes unless set) rather than holding a
+# release for hours: a headless browser that stops answering leaves its check waiting forever.
 step() {
   local name="$1"
   shift
   printf '\n\033[1m%s\033[0m\n' "$name"
-  if "$@"; then
+  if timeout --kill-after=30 "${STEP_LIMIT:-40m}" "$@"; then
     printf '  ok\n'
   else
-    printf '  FAILED\n'
+    local code=$?
+    if [[ $code == 124 || $code == 137 ]]; then
+      printf '  FAILED: still running after %s\n' "${STEP_LIMIT:-40m}"
+    else
+      printf '  FAILED\n'
+    fi
     failed+=("$name")
   fi
 }
