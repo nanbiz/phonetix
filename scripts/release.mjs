@@ -63,6 +63,11 @@ const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
 writeFileSync('package.json', `${JSON.stringify({ ...pkg, version }, null, 2)}\n`);
 
 step('building');
+// The Chrome Web Store's own zip first, built without what only a copy from outside the store
+// uses, and put aside; the build that stays in .output/chrome-mv3 is the whole one, which an
+// unpacked install and the CRX are made from.
+run('pnpm', ['zip'], { env: { ...process.env, PHONETIX_STORE: '1' } });
+renameSync(join('.output', `phonetix-${version}-chrome.zip`), join('.output', `phonetix-${version}-chrome-store.zip`));
 run('pnpm', ['build']);
 run('pnpm', ['build:firefox']);
 run('pnpm', ['zip']);
@@ -113,7 +118,7 @@ if (env.MOZ_API_KEY && env.MOZ_API_SECRET) {
 // what earlier releases built, and a glob over all of it put three versions of the extension
 // on one release for a reader to choose between.
 const artifacts = [apk];
-for (const zip of [join(out, `phonetix-${version}-chrome.zip`), join(out, `phonetix-${version}-firefox.zip`)]) {
+for (const zip of [join(out, `phonetix-${version}-chrome.zip`), join(out, `phonetix-${version}-chrome-store.zip`), join(out, `phonetix-${version}-firefox.zip`)]) {
   if (!existsSync(zip)) {
     console.error(`the build produced no ${zip}`);
     process.exit(1);

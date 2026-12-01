@@ -122,9 +122,13 @@ export default defineConfig({
     // server for the translation models refuses a request that names Chrome as its browser
     // (406) and serves the same file to Firefox, so the extension names Firefox to that
     // server alone. Firefox needs nothing.
+    // alarms, for following newer builds and releases, which only a copy from outside the store
+    // does: the store updates its own copy and refuses a permission it has no use for, so the
+    // store's build (PHONETIX_STORE) leaves it out.
     permissions: browser === 'firefox' || browser === 'safari'
       ? ['storage', 'tabs', 'contextMenus']
-      : ['storage', 'tabs', 'offscreen', 'declarativeNetRequest', 'alarms', 'scripting', 'contextMenus'],
+      : ['storage', 'tabs', 'offscreen', 'declarativeNetRequest', 'scripting', 'contextMenus',
+        ...(process.env.PHONETIX_STORE ? [] : ['alarms'])],
     host_permissions: ['<all_urls>'],
     // Without reaching for the mouse, on the surface where a reader already has both hands on
     // the keyboard: Phonetix on or off, and the translator, the same panel the phone's mark

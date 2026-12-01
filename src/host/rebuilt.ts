@@ -30,7 +30,9 @@ async function onDisk(): Promise<string | null> {
 
 /** Follow the folder's builds, where the extension was loaded from one. */
 export function followBuilds(): void {
-  if (import.meta.env.FIREFOX || import.meta.env.SAFARI) return;
+  // The store's copy is built without alarms: the store updates it, and asks for no permission
+  // that copy has no use for.
+  if (import.meta.env.FIREFOX || import.meta.env.SAFARI || !browser.alarms) return;
   // As the worker starts, so an alarm that wakes it is heard.
   browser.alarms.onAlarm.addListener(({ name }) => {
     if (name === LOOK) void look();
@@ -94,7 +96,7 @@ async function speakTheirs(): Promise<void> {
  * store's own builds update from the store, which names no such address.
  */
 export function followReleases(): void {
-  if (import.meta.env.FIREFOX || import.meta.env.SAFARI) return;
+  if (import.meta.env.FIREFOX || import.meta.env.SAFARI || !browser.alarms) return;
   const address = (browser.runtime.getManifest() as { update_url?: string }).update_url ?? '';
   if (!address || /(^|\.)google\.com$/.test(new URL(address).hostname)) return;
   browser.runtime.onUpdateAvailable.addListener(() => browser.runtime.reload());
