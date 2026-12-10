@@ -43,8 +43,10 @@ try {
     fs.writeFileSync(tmp, Buffer.from(await res.arrayBuffer()));
 }
 
-fs.mkdirSync(path.join(process.cwd(), "public"), { recursive: true });
-execFileSync("tar", ["xzf", tmp, "-C", path.join(process.cwd(), "public")], { stdio: "inherit" });
+// The asset's top folder is dictionaries/, so it lands in assets/dictionaries, where
+// build-dictionaries.mjs writes and bundle-dictionaries.mjs reads.
+fs.mkdirSync(path.dirname(outDir), { recursive: true });
+execFileSync("tar", ["xzf", tmp, "-C", path.dirname(outDir)], { stdio: "inherit" });
 fs.rmSync(tmp, { force: true });
 
 const accentDir = path.join(outDir, "accents");
