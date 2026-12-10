@@ -76,7 +76,9 @@ target_compile_options(phonetix_translate PRIVATE
 # The translator itself is whole: it registers its layers and operators through static
 # initialisers, and a linker that keeps only what is referenced drops every one of them, which
 # comes out as a model that opens and translates nothing.
-file(GLOB_RECURSE ENGINE "${BUILD}/*.a")
+# Read again on every build: a list read once is empty when the engine was built after the
+# first configure, and the link then misses every library but the translator's.
+file(GLOB_RECURSE ENGINE CONFIGURE_DEPENDS "${BUILD}/*.a")
 list(REMOVE_ITEM ENGINE "${BUILD}/src/translator/libbergamot-translator.a")
 
 target_link_libraries(phonetix_translate
