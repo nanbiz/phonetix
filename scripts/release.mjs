@@ -61,6 +61,28 @@ if (!process.env.WXT_REPORT_DSN && existsSync(dsnFile)) {
 }
 if (!process.env.WXT_REPORT_DSN) {
   console.warn(`== no error report address (${dsnFile}): this release reports no failures`);
+} else {
+  // The address is used once before it is built in: a client report (an envelope that counts
+  // nothing and opens no issue) must be taken, or every copy of this release would report
+  // into nothing.
+  const dsn = new URL(process.env.WXT_REPORT_DSN);
+  const project = dsn.pathname.replace(/^\//, '');
+  const envelope = `${JSON.stringify({ dsn: dsn.href, sent_at: new Date().toISOString() })}\n`
+    + `${JSON.stringify({ type: 'client_report' })}\n`
+    + `${JSON.stringify({ timestamp: Date.now() / 1000, discarded_events: [] })}\n`;
+  const taken = await fetch(`${dsn.protocol}//${dsn.host}/api/${project}/envelope/`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/x-sentry-envelope',
+      'X-Sentry-Auth': `Sentry sentry_version=7, sentry_key=${dsn.username}, sentry_client=phonetix-release`,
+    },
+    body: envelope,
+  }).then((r) => r.status, (e) => String(e));
+  if (taken !== 200) {
+    console.error(`the error report address ${dsn.host} does not take reports (${taken})`);
+    process.exit(1);
+  }
+  step(`error reports go to ${dsn.host}`);
 }
 
 if (flag === '--checked') {
