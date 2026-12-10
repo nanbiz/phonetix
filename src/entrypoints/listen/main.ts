@@ -10,6 +10,9 @@ import '@/ui/listen/hearing.css';
 import { themeOf } from '@/ui/theme';
 import { current, darkSide } from '@/settings';
 import { record } from '@/engines/listen';
+import { catchUncaught } from '@/host/uncaught';
+
+catchUncaught('listen');
 
 const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
 document.documentElement.className = themeOf(dark);

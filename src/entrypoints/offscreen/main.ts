@@ -14,6 +14,9 @@ import { phonemizeBatch, synthesizeWav } from '@/engines/espeak';
 import { pairs, translate } from '@/engines/bergamot';
 import { allowed, record, resample, type Recording } from '@/engines/listen';
 import { prepare, transcribe, type Hosts } from '@/engines/whisper';
+import { catchUncaught } from '@/host/uncaught';
+
+catchUncaught('offscreen');
 
 interface Asked {
   voice: 'ipa' | 'audio' | 'translate' | 'pairs' | 'listen' | 'stop-listening' | 'microphone';

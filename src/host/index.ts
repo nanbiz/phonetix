@@ -12,7 +12,9 @@ import {
 import { wordsOf, type Batch, type TextRun } from '@/core/tokens';
 import type { Answer } from '@/core/answer';
 import { afresh, answered, noted, recent } from './health';
-import { onMessage } from './messages';
+import { onFailure, onMessage } from './messages';
+import { report } from './report';
+import { catchUncaught, rebuilt } from './uncaught';
 import { spokenIn, voiceOf } from '@/data/accents';
 import { commonsAt, wiktionarySource } from '@/data/links';
 import {
@@ -38,6 +40,14 @@ function own(settings: Settings): void {
 
 /** Start answering. Called once, by the background entry point. */
 export function host(): void {
+  // Every failure the host meets reaches the error tracker: its own uncaught ones, a question
+  // it failed to answer, and what the other parts of the extension hand it.
+  catchUncaught('host', report);
+  onFailure((e, name) => report(e, 'host', name));
+  onMessage('report', ({ data }) => {
+    report(rebuilt(data), data.part, data.what);
+    return Promise.resolve(true);
+  });
   void current().then(own);
   watch(own);
   // A new place to fetch dictionaries from is a new situation: what failed against the old

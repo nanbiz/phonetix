@@ -11,6 +11,7 @@ import type { Answer, IpaSymbol } from '@/core/answer';
 import type { Guess, Meant, Said, Screen } from '@/core';
 import type { AnnotateOptions, Batch, TextRun } from '@/core/tokens';
 import type { Offered } from './packs';
+import type { Failure } from './uncaught';
 
 export interface HostProtocol {
   /** Open a language's pack, fetching it from the configured host the first time. Returns
@@ -120,6 +121,9 @@ export interface HostProtocol {
   stopListening: { data: Record<string, never>; reply: boolean };
   /** The settings, opened from a page: the side button held and let go where it started. */
   openSettings: { data: Record<string, never>; reply: boolean };
+  /** Something failed in a page, the settings view or the offscreen page, for the host to
+   *  report (src/host/report.ts). */
+  report: { data: Failure; reply: boolean };
 }
 
 /** What the panel's microphone heard. */
@@ -167,6 +171,13 @@ export async function sendMessage<K extends Named>(
 
 const handlers = new Map<Named, (data: unknown, tab?: number) => Promise<unknown>>();
 let listening = false;
+let failed: (error: unknown, name: Named) => void = () => undefined;
+
+/** Who hears of a question the host failed to answer: the one who asked hears it as an error,
+ *  and nobody else would. */
+export function onFailure(hear: (error: unknown, name: Named) => void): void {
+  failed = hear;
+}
 
 /**
  * Answer one kind of question.
@@ -192,7 +203,10 @@ export function onMessage<K extends Named>(
     if (!handler) return false;
     handler(message.data, sender.tab?.id)
       .then((ok) => respond({ ok }))
-      .catch((e) => respond({ failed: String(e) }));
+      .catch((e) => {
+        failed(e, message.phonetix);
+        respond({ failed: String(e) });
+      });
     // The reply comes later, and a listener that does not say so has its channel closed
     // before the answer is ready.
     return true;

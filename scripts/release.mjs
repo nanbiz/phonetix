@@ -20,6 +20,10 @@
 // that file, offering its own CRX; the store's zip names no such address, which the store
 // refuses. Without a key the release has no CRX.
 //
+// Error reports go to the public address in ~/.local/state/glitchtip/dsn/phonetix-public (or
+// WXT_REPORT_DSN), built
+// into every browser's zip; without it the release reports nothing and says so here.
+//
 // This creates the release with GitHub's own generated notes and prints the URL to edit them.
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -49,6 +53,14 @@ const step = (what) => console.log(`== ${what}`);
 if (read('git', ['status', '--porcelain'])) {
   console.error('the tree is not clean; commit or stash first');
   process.exit(1);
+}
+
+const dsnFile = join(homedir(), '.local/state/glitchtip/dsn/phonetix-public');
+if (!process.env.WXT_REPORT_DSN && existsSync(dsnFile)) {
+  process.env.WXT_REPORT_DSN = readFileSync(dsnFile, 'utf8').trim();
+}
+if (!process.env.WXT_REPORT_DSN) {
+  console.warn(`== no error report address (${dsnFile}): this release reports no failures`);
 }
 
 if (flag === '--checked') {

@@ -9,6 +9,9 @@ import Hearing from '@/ui/listen/Hearing.svelte';
 import '@/ui/listen/hearing.css';
 import { themeOf } from '@/ui/theme';
 import { current, darkSide } from '@/settings';
+import { catchUncaught } from '@/host/uncaught';
+
+catchUncaught('microphone');
 
 const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
 document.documentElement.className = themeOf(dark);

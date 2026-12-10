@@ -165,7 +165,9 @@ export default defineConfig({
     // and articulation diagram. Firefox shows this at install and lets the user see it in
     // about:addons, which is the consent Mozilla's policy requires. The inline
     // transcription itself is fully offline (bundled dictionaries + espeak); only the
-    // hover tooltip's enrichment leaves the browser.
+    // hover tooltip's enrichment leaves the browser. technicalAndInteraction is the error
+    // reports (src/host/report.ts): Mozilla allows that kind only as optional, so on Firefox
+    // they are sent where the reader allowed them, at install or in about:addons.
     // Safari's build is the iPhone's, wrapped in an app (ios/): none of either block, since
     // its store and its app carry what the others put here.
     ...(browser === 'safari' ? {} : browser === 'firefox'
@@ -174,7 +176,10 @@ export default defineConfig({
             gecko: {
               id: 'phonetix@nanbiz.github.io',
               strict_min_version: '140.0',
-              data_collection_permissions: { required: ['websiteContent'] },
+              data_collection_permissions: {
+                required: ['websiteContent'],
+                optional: ['technicalAndInteraction'],
+              },
             },
           },
         }

@@ -33,6 +33,7 @@
     "test:guessed": "uv run python scripts/proofread/android_guessed.py",
     "test:accent": "uv run python scripts/proofread/android_accent.py",
     "test:popup": "uv run scripts/proofread/popup_view.py",
+    "test:reports": "uv run scripts/proofread/error_reports.py",
     "test:phone-guesses": "uv run scripts/proofread/android_guesses.py",
     "test:translates": "uv run scripts/proofread/translates.py",
     "test:grammar-card": "uv run --with pillow python scripts/proofread/grammar_card.py",
@@ -74,6 +75,7 @@
   },
   "dependencies": {
     "@echogarden/espeak-ng-emscripten": "^0.3.5",
+    "@sentry/browser": "11.18.0",
     "@webext-core/messaging": "^2.3.0",
     "@yutengjing/eld": "^0.0.2",
     "idb-keyval": "^6.2.2"

@@ -5,6 +5,9 @@ import './app.css';
 import { themeOf } from '@/ui/theme';
 import { current, darkSide, watch } from '@/settings';
 import { interfaceFor, markDocument, speakIn, spokenFrom } from '@/data/interface';
+import { catchUncaught } from '@/host/uncaught';
+
+catchUncaught('settings');
 
 // The palette on the document itself. The tokens are defined per theme and mode, so a
 // stylesheet binding a component library to them has to find them at the root: put them on an

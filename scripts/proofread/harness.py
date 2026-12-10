@@ -148,6 +148,7 @@ class PipeCDP:
         self.buf = b""
         self._id = 0
         self.events: list = []   # CDP events seen while waiting for replies
+        self.keep: set = set()   # further event methods a check wants kept among them
 
     def _dup(self):
         os.dup2(self.tc_r, 3)
@@ -194,6 +195,7 @@ class PipeCDP:
                 return m.get("result", {})
             if m.get("method") in ("Runtime.consoleAPICalled", "Runtime.exceptionThrown",
                                    "Log.entryAdded", "Target.targetCreated") \
+                    or m.get("method") in self.keep \
                     or str(m.get("method", "")).startswith("WebAudio."):
                 self.events.append(m)
                 del self.events[:-200]

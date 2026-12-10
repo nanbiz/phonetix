@@ -5,5 +5,8 @@
 // the phone's debug surface, and the checks read it.
 import { mount } from 'svelte';
 import Viewbook from './Viewbook.svelte';
+import { catchUncaught } from '@/host/uncaught';
+
+catchUncaught('viewbook');
 
 export default mount(Viewbook, { target: document.getElementById('app')! });

@@ -80,12 +80,16 @@ if [[ "$what" == all || "$what" == browser ]]; then
   step "the core, compiled for the browser" node scripts/build-core-wasm.mjs
   step "the extension typechecks" pnpm check
   step "the extension's lint" node_modules/.bin/eslint src
+  # An error report address, so the checks see reports leave; error_reports.py catches every
+  # one before it goes anywhere.
+  export WXT_REPORT_DSN="${WXT_REPORT_DSN:-http://check@reports.invalid/1}"
   step "the extension builds" pnpm build
   step "the core answers inside the extension" uv run python scripts/proofread/lex_extension.py
   step "every card state draws what it means" uv run python scripts/proofread/card_states.py
   step "a page is annotated and comes back" uv run python scripts/proofread/on_a_page.py
   step "every setting changes what is seen" uv run python scripts/proofread/settings_view.py
   step "the settings view looks like one surface" uv run scripts/proofread/popup_view.py
+  step "a failure is reported and carries nothing of the reader's" uv run scripts/proofread/error_reports.py
   step "a word no dictionary holds is translated" uv run scripts/proofread/translates.py
   step "the word for something a reader wants to say" uv run scripts/proofread/says.py
   step "a pack published again replaces the one held" uv run python scripts/proofread/pack_update.py

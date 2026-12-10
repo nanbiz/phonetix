@@ -9,6 +9,8 @@
 // being the thing that breaks the health it reports on. What is reported here is what actually
 // failed while answering something a reader asked for.
 
+import { report } from './report';
+
 /** One thing that went wrong, and when. */
 interface Trouble {
   what: string;
@@ -30,6 +32,8 @@ const seen = new Map<string, Trouble>();
  * what happened in words because the caller is the one that knows what it was trying to do.
  */
 export function noted(what: string, said: string): void {
+  // Reported once when it starts, not on every word that meets it again.
+  if (seen.get(what)?.said !== said) report(new Error(`${what} ${said}`), 'host', what);
   seen.set(what, { what, said, at: Date.now() });
 }
 
