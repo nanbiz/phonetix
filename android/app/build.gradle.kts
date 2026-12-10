@@ -14,6 +14,11 @@ val productVersion: String = Regex("\"version\"\\s*:\\s*\"([0-9]+\\.[0-9]+\\.[0-
 val productCode: Int = productVersion.split(".").map { it.toInt() }
     .let { (major, minor, patch) -> major * 1_000_000 + minor * 1_000 + patch }
 
+val reportDsn: String = System.getenv("WXT_REPORT_DSN")
+    ?: File(System.getProperty("user.home"), ".local/state/glitchtip/dsn/phonetix-public")
+        .takeIf { it.isFile }?.readText()?.trim()
+    ?: ""
+
 android {
     namespace = "io.github.nanbiz.phonetix"
     compileSdk = 36
@@ -36,6 +41,9 @@ android {
         // The core is a native library, so the only honest place to test it is a device:
         // a JVM unit test would load the host build and prove nothing about the phone.
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Where failures are reported (PhonetixApp), the extension's address:
+        // ~/.local/state/glitchtip/dsn/phonetix-public or WXT_REPORT_DSN. Empty reports nothing.
+        buildConfigField("String", "REPORT_DSN", "\"$reportDsn\"")
     }
 
     buildTypes {
@@ -213,6 +221,7 @@ tasks.named("preBuild") { dependsOn(coreIsThere) }
 
 dependencies {
     implementation(libs.androidx.core.ktx)
+    implementation("io.sentry:sentry-android:8.66.0")
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)

@@ -53,7 +53,7 @@ object Dictionary {
             } catch (e: Throwable) {
                 // Silence here is the hardest kind of bug to see from the outside: the app
                 // would transcribe nothing and say nothing about why.
-                android.util.Log.e("Phonetix", "the pronunciation pack did not open", e)
+                io.github.nanbiz.phonetix.reported("the pronunciation pack did not open", e)
             } finally {
                 loading = false
             }

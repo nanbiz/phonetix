@@ -55,7 +55,7 @@ object Eld {
                 if (!ready) android.util.Log.w("Phonetix", "the language model did not open")
                 then?.invoke()
             } catch (e: Throwable) {
-                android.util.Log.e("Phonetix", "the language model did not open", e)
+                io.github.nanbiz.phonetix.reported("the language model did not open", e)
             }
         }, "phonetix-model").start()
     }
